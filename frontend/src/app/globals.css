@@ -1,0 +1,350 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: light --default, dark;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.45s ease, color 0.35s ease;
+  }
+}
+
+/* ── MODE 1: LUXURY TERANG (Mutiara + Emerald & Gold Aura, tidak polos) ── */
+html[data-hb-theme="light"] body,
+html:not([data-hb-theme]) body {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.10), transparent 38%),
+    radial-gradient(circle at 88% 15%, rgba(245, 158, 11, 0.08), transparent 36%),
+    radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.08), transparent 45%),
+    #f8fafc;
+  color: #0f172a;
+}
+
+/* ── MODE 2: LUXURY DARK (Obsidian Puncak + Emerald Neon Glass) ── */
+html[data-hb-theme="dark"] body {
+  background:
+    radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.16), transparent 40%),
+    radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.10), transparent 35%),
+    radial-gradient(circle at 50% 85%, rgba(6, 182, 212, 0.12), transparent 45%),
+    #050b08;
+  color: #f1f5f9;
+}
+
+html[data-hb-theme="dark"] .liquid-glass {
+  background: linear-gradient(135deg, rgba(15, 26, 22, 0.82) 0%, rgba(10, 18, 15, 0.68) 100%);
+  border: 1px solid rgba(52, 211, 153, 0.22);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+
+html[data-hb-theme="dark"] .liquid-sidebar-surface {
+  background: rgba(10, 19, 16, 0.84);
+  border: 1px solid rgba(52, 211, 153, 0.20);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+html[data-hb-theme="dark"] .bg-white,
+html[data-hb-theme="dark"] .bg-white\/90,
+html[data-hb-theme="dark"] .bg-white\/80,
+html[data-hb-theme="dark"] .bg-white\/78,
+html[data-hb-theme="dark"] .bg-white\/75 {
+  background-color: rgba(14, 24, 20, 0.86) !important;
+  color: #f1f5f9;
+}
+
+html[data-hb-theme="dark"] .bg-slate-50 {
+  background-color: rgba(7, 14, 11, 0.92) !important;
+}
+
+html[data-hb-theme="dark"] .border-slate-200,
+html[data-hb-theme="dark"] .border-slate-200\/80,
+html[data-hb-theme="dark"] .border-slate-100 {
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+html[data-hb-theme="dark"] .text-slate-900,
+html[data-hb-theme="dark"] .text-slate-800 {
+  color: #f8fafc !important;
+}
+
+html[data-hb-theme="dark"] .text-slate-700,
+html[data-hb-theme="dark"] .text-slate-600,
+html[data-hb-theme="dark"] .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+/* ── MODE 3: FULL COLOR (Aurora Mesh Mengalir + Prismatic Liquid Glass) ── */
+@keyframes auroraShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+html[data-hb-theme="fullcolor"] body {
+  background: linear-gradient(125deg, #ecfdf5, #e0f2fe, #f3e8ff, #fef3c7, #d1fae5);
+  background-size: 320% 320%;
+  animation: auroraShift 14s ease infinite;
+  color: #0f172a;
+}
+
+html[data-hb-theme="fullcolor"] .liquid-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(209, 250, 229, 0.65) 35%,
+    rgba(224, 242, 254, 0.68) 70%,
+    rgba(250, 232, 255, 0.72) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 14px 40px rgba(16, 185, 129, 0.14), 0 4px 18px rgba(139, 92, 246, 0.10);
+}
+
+html[data-hb-theme="fullcolor"] .liquid-sidebar-surface {
+  background: linear-gradient(160deg, rgba(255,255,255,0.82), rgba(224,242,254,0.72), rgba(243,232,255,0.72));
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+}
+
+html[data-hb-theme="fullcolor"] .bg-slate-50 {
+  background-color: transparent !important;
+}
+
+html[data-hb-theme="fullcolor"] .bg-white {
+  background: linear-gradient(145deg, rgba(255,255,255,0.92), rgba(240,253,250,0.85)) !important;
+  border-color: rgba(16, 185, 129, 0.22) !important;
+}
+
+/* ── Base Liquid Glass ── */
+.liquid-glass {
+  background: linear-gradient(135deg, rgba(255,255,255,0.84) 0%, rgba(255,255,255,0.62) 50%, rgba(236,253,245,0.78) 100%);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255,255,255,0.92);
+  box-shadow: 0 12px 36px rgba(15,23,42,0.07), inset 0 1px 0 rgba(255,255,255,1);
+}
+
+@keyframes liquidFlow {
+  0%   { background-position: 0% 50%; transform: translateY(0px) scale(1); }
+  50%  { background-position: 100% 50%; transform: translateY(-8px) scale(1.04); }
+  100% { background-position: 0% 50%; transform: translateY(0px) scale(1); }
+}
+
+.liquid-sidebar-surface {
+  position: relative;
+  background: rgba(255,255,255,0.80);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid rgba(255,255,255,0.95);
+  box-shadow: 0 20px 50px rgba(15,23,42,0.08), inset 0 1px 1px rgba(255,255,255,1);
+  overflow: hidden;
+}
+
+.liquid-sidebar-blob {
+  position: absolute;
+  inset: -45%;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(16,185,129,0.22), transparent 45%),
+    radial-gradient(circle at 80% 65%, rgba(14,165,233,0.18), transparent 45%),
+    radial-gradient(circle at 35% 90%, rgba(245,158,11,0.14), transparent 40%);
+  background-size: 200% 200%;
+  animation: liquidFlow 9s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.swiper-pagination-bullet { background: #94a3b8 !important; opacity: 0.45 !important; }
+.swiper-pagination-bullet-active { background: #059669 !important; opacity: 1 !important; width: 22px !important; border-radius: 999px !important; transition: width 0.25s ease; }
+/* -- HikerBest UI refresh -- */
+.hb-dark-card {
+  background: linear-gradient(145deg, rgba(16, 32, 26, 0.94), rgba(8, 18, 14, 0.9));
+  border: 1px solid rgba(52, 211, 153, 0.18);
+  box-shadow: 0 16px 44px rgba(2, 20, 14, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(18px);
+  color: #e8f5ee;
+}
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+@media (max-width: 640px) {
+  .liquid-glass { backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* -- Liquid glass (navbar + topbar) -- */
+.lg-glass {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(255,255,255,.78), rgba(255,255,255,.46));
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255,255,255,.7);
+  box-shadow: 0 10px 32px rgba(6,40,31,.14), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.3);
+}
+.lg-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 38%, rgba(255,255,255,0) 70%, rgba(255,255,255,.22) 100%);
+}
+.lg-glass > * { position: relative; }
+.lg-glass-dark {
+  position: relative;
+  background: linear-gradient(135deg, rgba(6,40,31,.9), rgba(10,58,45,.72));
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid rgba(255,255,255,.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 6px 20px rgba(6,40,31,.18);
+}
+.lg-glass-dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, rgba(255,255,255,.12), rgba(255,255,255,0) 40%);
+}
+.lg-glass-dark > * { position: relative; }
+@media (max-width: 640px) {
+  .lg-glass { -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); }
+}
+
+/* -- Liquid glass v2 (lebih smooth) -- */
+.lg-glass {
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255,255,255,.62) 0%, rgba(255,255,255,0) 55%),
+    linear-gradient(180deg, rgba(255,255,255,.52), rgba(255,255,255,.34));
+  -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.04);
+  backdrop-filter: blur(28px) saturate(200%) brightness(1.04);
+  border: 1px solid rgba(255,255,255,.55);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.9) inset,
+    0 -1px 0 rgba(255,255,255,.25) inset,
+    0 0 0 .5px rgba(255,255,255,.35) inset,
+    0 2px 6px rgba(6,40,31,.06),
+    0 14px 40px rgba(6,40,31,.12);
+  transform: translateZ(0);
+  will-change: backdrop-filter;
+  transition: background .4s ease, box-shadow .4s ease;
+}
+.lg-glass::before {
+  background: linear-gradient(105deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 68%, rgba(255,255,255,.18) 100%);
+  opacity: .9;
+}
+.lg-glass::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: -40%;
+  width: 40%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent);
+  transform: skewX(-18deg);
+  animation: lg-sheen 9s ease-in-out infinite;
+}
+@keyframes lg-sheen {
+  0%, 55% { left: -40%; opacity: 0; }
+  62% { opacity: 1; }
+  100% { left: 140%; opacity: 0; }
+}
+
+.lg-glass-dark {
+  background:
+    radial-gradient(100% 200% at 0% 0%, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 60%),
+    linear-gradient(180deg, rgba(8,48,37,.78), rgba(6,36,28,.62));
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid rgba(255,255,255,.12);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 8px 24px rgba(6,40,31,.16);
+  transform: translateZ(0);
+}
+
+/* hover yang halus pada menu navbar */
+header .lg-glass nav a { transition: background-color .3s ease, color .3s ease; }
+
+@media (max-width: 640px) {
+  .lg-glass { -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%); }
+  .lg-glass::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-glass::after { animation: none; display: none; }
+}
+
+/* -- Kartu dashboard admin: terang secara default, gelap hanya di tema Dark -- */
+.hb-dark-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.05);
+  backdrop-filter: none;
+  color: #0f172a;
+}
+.hb-dark-card .text-white { color: #0f172a; }
+.hb-dark-card [class*="text-emerald-100"], .hb-dark-card [class*="text-emerald-50"] { color: #64748b; }
+.hb-dark-card .text-lime-300 { color: #4d7c0f; }
+.hb-dark-card .text-amber-300 { color: #b45309; }
+.hb-dark-card .text-sky-300 { color: #0369a1; }
+.hb-dark-card .text-emerald-300 { color: #047857; }
+.hb-dark-card .bg-lime-300\/15, .hb-dark-card .bg-lime-300\/20 { background: #ecfccb; }
+.hb-dark-card .bg-amber-400\/15 { background: #fef3c7; }
+.hb-dark-card .bg-sky-400\/15 { background: #e0f2fe; }
+.hb-dark-card .bg-emerald-400\/15 { background: #d1fae5; }
+[data-theme="dark"] .hb-dark-card {
+  background: linear-gradient(145deg, rgba(16, 32, 26, 0.94), rgba(8, 18, 14, 0.9));
+  border-color: rgba(52, 211, 153, 0.18);
+  box-shadow: 0 16px 44px rgba(2, 20, 14, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: #e8f5ee;
+}
+[data-theme="dark"] .hb-dark-card .text-white { color: #fff; }
+[data-theme="dark"] .hb-dark-card [class*="text-emerald-100"], [data-theme="dark"] .hb-dark-card [class*="text-emerald-50"] { color: rgba(209, 250, 229, 0.7); }
+[data-theme="dark"] .hb-dark-card .text-lime-300 { color: #bef264; }
+[data-theme="dark"] .hb-dark-card .text-amber-300 { color: #fcd34d; }
+[data-theme="dark"] .hb-dark-card .text-sky-300 { color: #7dd3fc; }
+[data-theme="dark"] .hb-dark-card .text-emerald-300 { color: #6ee7b7; }
+
+/* -- Liquid glass v3 (cair) -- */
+.lg-glass {
+  background: linear-gradient(135deg, rgba(255,255,255,.62), rgba(255,255,255,.34));
+  -webkit-backdrop-filter: blur(22px) saturate(210%) brightness(1.06);
+  backdrop-filter: blur(22px) saturate(210%) brightness(1.06);
+  border: 1px solid rgba(255,255,255,.7);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.95),
+    inset 0 -2px 6px rgba(255,255,255,.28),
+    inset 2px 0 6px rgba(255,255,255,.22),
+    inset -2px 0 6px rgba(255,255,255,.22),
+    0 12px 40px rgba(6,40,31,.2);
+}
+.lg-glass::before {
+  background:
+    radial-gradient(60% 150% at 18% 0%, rgba(255,255,255,.7), transparent 60%),
+    radial-gradient(50% 130% at 88% 100%, rgba(167,243,208,.4), transparent 65%);
+  background-size: 200% 200%;
+  opacity: 1;
+  animation: lg-flow 14s ease-in-out infinite alternate;
+}
+.lg-glass::after {
+  content: ""; position: absolute; inset: 0; left: 0; width: auto; border-radius: inherit;
+  pointer-events: none; background: none; transform: none; animation: none;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
+}
+@keyframes lg-flow {
+  0% { background-position: 0% 0%, 100% 100%; }
+  100% { background-position: 100% 40%, 0% 60%; }
+}
+.lg-glass-dark {
+  background: linear-gradient(135deg, rgba(6,60,45,.78), rgba(8,70,52,.55));
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  backdrop-filter: blur(20px) saturate(190%);
+  border-bottom: 1px solid rgba(255,255,255,.18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 8px 24px rgba(6,40,31,.18);
+}
+.lg-glass-dark::before {
+  background: radial-gradient(40% 300% at 15% 0%, rgba(255,255,255,.22), transparent 70%), radial-gradient(35% 300% at 85% 100%, rgba(110,231,183,.18), transparent 70%);
+  background-size: 200% 100%;
+  animation: lg-flow 16s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-glass::before, .lg-glass-dark::before { animation: none; }
+}

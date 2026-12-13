@@ -1,0 +1,102 @@
+import Link from "next/link";
+import HeroParallax from "@/components/HeroParallax";
+import BentoFeatures from "@/components/BentoFeatures";
+import MountainSwiper from "@/components/MountainSwiper";
+import { MOCK_MOUNTAINS, MOCK_TIPS } from "@/lib/mockData";
+import { BookOpen, ArrowRight, UserPlus, Sparkles, ShieldCheck, Award, CloudSun } from "lucide-react";
+
+export default function HomePage() {
+  const popular = MOCK_MOUNTAINS.filter((m) => m.is_featured);
+
+  return (
+    <div className="pb-12">
+      <HeroParallax />
+
+      <BentoFeatures />
+
+      {/* Gunung Populer */}
+      <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-600 mb-2">
+              <Sparkles className="h-3.5 w-3.5" /> Destinasi Pilihan
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-black text-slate-900">Gunung <span className="text-emerald-600">Populer</span> Jawa Barat</h2>
+          </div>
+          <Link href="/destinasi" className="btn btn-outline btn-sm rounded-xl border-slate-300 text-slate-700 hover:bg-emerald-600 hover:border-emerald-600 hover:text-white">
+            Lihat Semua 12 Gunung <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <MountainSwiper mountains={popular} />
+      </section>
+
+      {/* Kondisi Cuaca Terkini */}
+      <section id="cuaca" className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="badge badge-soft badge-info font-bold mb-2">Update Harian</span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900">Kondisi <span className="text-sky-600">Cuaca</span> Terkini</h2>
+          </div>
+          <Link href="/cuaca" className="btn btn-outline btn-sm rounded-xl border-sky-300 text-sky-700 hover:bg-sky-600 hover:text-white">
+            Lihat Semua Cuaca <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {MOCK_MOUNTAINS.slice(0, 4).map((m) => (
+            <div key={m.id} className="liquid-glass rounded-3xl p-5 flex flex-col justify-between">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h3 className="font-extrabold text-slate-900">{m.name}</h3>
+                  <p className="text-xs text-slate-500">{m.weather.record_date}</p>
+                </div>
+                <span className="text-2xl font-black text-slate-900">{m.weather.temperature}Â°C</span>
+              </div>
+              <div className="mt-4 flex items-center justify-between text-xs">
+                <span className="text-slate-600 font-medium">{m.weather.condition} Â· {m.weather.humidity}%</span>
+                <span className={`rounded-full px-2.5 py-0.5 font-bold ${m.weather.is_safe ? "bg-emerald-500/15 text-emerald-600" : "bg-rose-500/15 text-rose-600"}`}>
+                  {m.weather.is_safe ? "Aman" : "Waspada"}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Tips Mendaki Terpilih */}
+      <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="badge badge-soft badge-warning font-bold mb-2">Panduan Mendaki</span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900">Tips <span className="text-amber-600">Mendaki</span> Terpilih</h2>
+          </div>
+          <Link href="/tips" className="btn btn-outline btn-sm rounded-xl border-amber-300 text-amber-700 hover:bg-amber-500 hover:text-white">
+            Lihat Semua Tips <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {MOCK_TIPS.slice(0, 3).map((t) => (
+            <Link key={t.id} href={`/tips/${t.slug}`} className="group rounded-3xl bg-white border border-slate-200 p-6 shadow-xs hover:shadow-xl transition-all">
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600"><BookOpen className="h-6 w-6" /></div>
+              <span className="badge badge-soft badge-warning text-xs font-bold mb-2">{t.category}</span>
+              <h3 className="text-lg font-extrabold text-slate-900 group-hover:text-emerald-600 transition-colors">{t.title}</h3>
+              <p className="mt-2 text-sm text-slate-600 line-clamp-2">{t.excerpt}</p>
+              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-emerald-600">Baca selengkapnya <ArrowRight className="h-3.5 w-3.5" /></span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA Luxury */}
+      <section className="mx-auto mt-16 max-w-4xl px-4 sm:px-6">
+        <div className="liquid-glass rounded-[2.2rem] p-8 sm:p-12 text-center">
+          <h2 className="text-2xl sm:text-4xl font-black text-slate-900">Mulai Petualangan <span className="text-emerald-600">Sekarang</span></h2>
+          <p className="mt-3 text-slate-600 max-w-lg mx-auto text-sm sm:text-base">Daftar gratis dan nikmati booking online, checklist kesiapan, info cuaca real-time, dan sertifikat digital summit.</p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link href="/registrasi" className="btn rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white border-none px-7"><UserPlus className="h-4 w-4" /> Daftar Gratis</Link>
+            <Link href="/login" className="btn rounded-2xl bg-white border border-slate-200 text-slate-800 px-7">Sudah Punya Akun</Link>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
