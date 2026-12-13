@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Controllers\Api\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\BookingResource;
+use App\Models\Booking;
+use App\Support\Activity;
+use Illuminate\Http\Request;
+
+class BookingController extends Controller
+{
+    public function index(Request $request)
+    {
+        $bookings = Booking::with(['user:id,name,email,phone', 'mountain:id,name,slug,thumbnail'])
+            ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
+            ->latest()
+            ->paginate(min($request->integer('per_page', 15), 100));
+
+        return BookingResource::collection($bookings);
+    }
+
+    public function show(Booking $booking)
+    {
+        return new BookingResource($booking->load(['user', 'mountain', 'proof', 'certificate', 'bookingChecklist']));
+    }
+
+    public function approve(Request $request, Booking $booking)
+    {
+        abort_unless($booking->status === 'pending', 422, 'Booking tidak valid.');
+
+        $booking->update(['status' => 'approved', 'approved_by' => $request->user()->id, 'approved_at' => now()]);
+        Activity::log($request, 'approve_booking', 'bookings', "Approve booking #{$booking->booking_code}");
+
+        return new BookingResource($booking->load(['user', 'mountain']));
+    }
+
+    public function reject(Request $request, Booking $booking)
+    {
+        $notes = $request->validate(['admin_notes' => ['nullable', 'string', 'max:500']])['admin_notes'] ?? null;
+
+        $booking->update(['status' => 'rejected', 'admin_notes' => $notes ?: 'Booking ditolak oleh admin.']);
+        Activity::log($request, 'reject_booking', 'bookings', "Tolak booking #{$booking->booking_code}");
+
+        return new BookingResource($booking->load(['user', 'mountain']));
+    }
+
+    public function complete(Request $request, Booking $booking)
+    {
+        $booking->update(['status' => 'completed']);
+        Activity::log($request, 'complete_booking', 'bookings', "Selesaikan booking #{$booking->booking_code}");
+
+        return new BookingResource($booking->load(['user', 'mountain']));
+    }
+}

@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class ChecklistItem extends Model
+{
+    public $timestamps = false;
+
+    protected $guarded = ['id'];
+
+    protected function casts(): array
+    {
+        return ['is_required' => 'boolean'];
+    }
+
+    public function checklist()
+    {
+        return $this->belongsTo(Checklist::class);
+    }
+}
