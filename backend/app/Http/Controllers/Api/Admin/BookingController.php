@@ -37,6 +37,7 @@ class BookingController extends Controller
 
     public function reject(Request $request, Booking $booking)
     {
+        abort_unless($booking->status === 'pending', 422, 'Hanya booking yang menunggu yang bisa ditolak.');
         $notes = $request->validate(['admin_notes' => ['nullable', 'string', 'max:500']])['admin_notes'] ?? null;
 
         $booking->update(['status' => 'rejected', 'admin_notes' => $notes ?: 'Booking ditolak oleh admin.']);
@@ -47,6 +48,7 @@ class BookingController extends Controller
 
     public function complete(Request $request, Booking $booking)
     {
+        abort_unless(in_array($booking->status, ['approved', 'ongoing'], true), 422, 'Hanya booking yang disetujui atau sedang berjalan yang bisa diselesaikan.');
         $booking->update(['status' => 'completed']);
         Activity::log($request, 'complete_booking', 'bookings', "Selesaikan booking #{$booking->booking_code}");
 

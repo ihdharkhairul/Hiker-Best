@@ -13,7 +13,7 @@ const DIFF_BADGE: Record<string, string> = {
   "Sangat Sulit": "bg-purple-50 text-purple-700 border-purple-200",
 };
 
-export default function MountainCard({ mountain }: { mountain: Mountain }) {
+export default function MountainCard({ mountain, base = "/destinasi" }: { mountain: Mountain; base?: string }) {
   const [exploded, setExploded] = useState(false);
 
   return (
@@ -100,7 +100,7 @@ export default function MountainCard({ mountain }: { mountain: Mountain }) {
         </motion.div>
 
         <Link
-          href={`/destinasi/${mountain.slug}`}
+          href={`${base}/${mountain.slug}`}
           className="btn btn-sm w-full h-10 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-all font-bold"
         >
           Lihat Detail & Exploded View

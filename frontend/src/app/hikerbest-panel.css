@@ -1,0 +1,114 @@
+/* HikerBest panel + navbar: warna dan ikon mengikuti tema (terang, gelap, warna) lewat variabel CSS */
+
+:root, html[data-hb-theme="light"] {
+  --hb-accent: #059669;
+  --p-ink: #0f172a;
+  --p-mute: #64748b;
+  --p-card: rgb(255 255 255 / 0.88);
+  --p-card-b: rgb(15 23 42 / 0.08);
+  --p-side: rgb(255 255 255 / 0.92);
+}
+html[data-hb-theme="dark"] {
+  --hb-accent: #34d399;
+  --p-ink: #f1f5f9;
+  --p-mute: #94a3b8;
+  --p-card: rgb(14 24 20 / 0.9);
+  --p-card-b: rgb(255 255 255 / 0.09);
+  --p-side: rgb(8 17 13 / 0.94);
+}
+html[data-hb-theme="fullcolor"] {
+  --hb-accent: #047857;
+  --p-ink: #0f172a;
+  --p-mute: #475569;
+  --p-card: rgb(255 255 255 / 0.8);
+  --p-card-b: rgb(255 255 255 / 0.95);
+  --p-side: linear-gradient(170deg, rgb(255 255 255 / 0.9), rgb(209 250 229 / 0.82) 45%, rgb(224 242 254 / 0.82) 75%, rgb(243 232 255 / 0.82));
+}
+
+/* Warna ikon per nada: --t ikon/aksen, --t-bg latar lembut */
+.hb-tone-emerald { --t: #059669; --t-bg: rgb(16 185 129 / 0.14); }
+.hb-tone-sky     { --t: #0284c7; --t-bg: rgb(14 165 233 / 0.14); }
+.hb-tone-amber   { --t: #d97706; --t-bg: rgb(245 158 11 / 0.16); }
+.hb-tone-violet  { --t: #7c3aed; --t-bg: rgb(139 92 246 / 0.14); }
+.hb-tone-rose    { --t: #e11d48; --t-bg: rgb(244 63 94 / 0.13); }
+.hb-tone-teal    { --t: #0d9488; --t-bg: rgb(20 184 166 / 0.15); }
+html[data-hb-theme="dark"] .hb-tone-emerald { --t: #6ee7b7; --t-bg: rgb(52 211 153 / 0.16); }
+html[data-hb-theme="dark"] .hb-tone-sky     { --t: #7dd3fc; --t-bg: rgb(56 189 248 / 0.16); }
+html[data-hb-theme="dark"] .hb-tone-amber   { --t: #fcd34d; --t-bg: rgb(251 191 36 / 0.16); }
+html[data-hb-theme="dark"] .hb-tone-violet  { --t: #c4b5fd; --t-bg: rgb(167 139 250 / 0.17); }
+html[data-hb-theme="dark"] .hb-tone-rose    { --t: #fda4af; --t-bg: rgb(251 113 133 / 0.16); }
+html[data-hb-theme="dark"] .hb-tone-teal    { --t: #5eead4; --t-bg: rgb(45 212 191 / 0.16); }
+html[data-hb-theme="fullcolor"] .hb-tone-emerald { --t: #047857; --t-bg: rgb(16 185 129 / 0.24); }
+html[data-hb-theme="fullcolor"] .hb-tone-sky     { --t: #0369a1; --t-bg: rgb(14 165 233 / 0.24); }
+html[data-hb-theme="fullcolor"] .hb-tone-amber   { --t: #b45309; --t-bg: rgb(245 158 11 / 0.28); }
+html[data-hb-theme="fullcolor"] .hb-tone-violet  { --t: #6d28d9; --t-bg: rgb(139 92 246 / 0.24); }
+html[data-hb-theme="fullcolor"] .hb-tone-rose    { --t: #be123c; --t-bg: rgb(244 63 94 / 0.22); }
+html[data-hb-theme="fullcolor"] .hb-tone-teal    { --t: #0f766e; --t-bg: rgb(20 184 166 / 0.26); }
+
+.hb-ico { color: var(--t); }
+.hb-chip { background: var(--t-bg); color: var(--t); }
+
+.hb-panel { color: var(--p-ink); }
+.hb-mute { color: var(--p-mute) !important; }
+.hb-card {
+  background: var(--p-card);
+  border: 1px solid var(--p-card-b);
+  border-radius: 24px;
+  color: var(--p-ink);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px -18px rgb(15 23 42 / 0.28);
+}
+.hb-side {
+  background: var(--p-side);
+  border: 1px solid var(--p-card-b);
+  color: var(--p-ink);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: 0 20px 50px -24px rgb(15 23 42 / 0.35);
+}
+.hb-glass-soft { background: rgb(148 163 184 / 0.12); border: 1px solid var(--p-card-b); }
+.hb-side-link {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.45rem 0.75rem; border-radius: 16px; border-left: 3px solid transparent;
+  font-size: 0.875rem; font-weight: 600; color: var(--p-mute);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.hb-side-link:hover { background: var(--t-bg); color: var(--p-ink); }
+.hb-side-link[data-active="1"] { background: var(--t-bg); color: var(--p-ink); border-left-color: var(--t); font-weight: 800; }
+
+/* Banner halaman */
+.hb-hero { background-size: cover; background-position: center; color: #fff; box-shadow: 0 24px 60px -28px rgb(2 20 14 / 0.6); }
+.hb-hero-shade { background: linear-gradient(180deg, rgb(2 20 14 / 0.38) 0%, rgb(2 20 14 / 0.12) 38%, rgb(3 32 25 / 0.9) 100%); }
+html[data-hb-theme="dark"] .hb-hero-shade { background: linear-gradient(180deg, rgb(0 10 8 / 0.5) 0%, rgb(0 10 8 / 0.25) 38%, rgb(2 18 14 / 0.95) 100%); }
+html[data-hb-theme="fullcolor"] .hb-hero-shade {
+  background:
+    linear-gradient(120deg, rgb(16 185 129 / 0.5), rgb(56 189 248 / 0.3) 55%, rgb(167 139 250 / 0.45)),
+    linear-gradient(180deg, transparent 30%, rgb(4 47 46 / 0.78) 100%);
+}
+.hb-glass-chip {
+  background: rgb(255 255 255 / 0.16);
+  border: 1px solid rgb(255 255 255 / 0.3);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-radius: 16px;
+  color: #fff;
+}
+
+/* Kartu KPI: garis aksen di kiri, warna mengikuti nada dan tema */
+.hb-kpi { position: relative; border-left: 4px solid var(--t); background: linear-gradient(135deg, var(--t-bg), var(--p-card) 62%); }
+
+/* Navbar landing: tidak lagi putih polos. Terang berwarna lembut, gelap kehijauan, warna penuh jelas terlihat. */
+html .hb-nav.hb-liquid {
+  background: linear-gradient(120deg, rgb(209 250 229 / 0.78), rgb(224 242 254 / 0.66) 55%, rgb(255 255 255 / 0.55));
+  border-color: rgb(16 185 129 / 0.3);
+}
+html[data-hb-theme="dark"] .hb-nav.hb-liquid {
+  background: linear-gradient(120deg, rgb(6 44 33 / 0.86), rgb(7 32 40 / 0.78));
+  border-color: rgb(52 211 153 / 0.38);
+}
+html[data-hb-theme="fullcolor"] .hb-nav.hb-liquid {
+  background: linear-gradient(110deg, rgb(52 211 153 / 0.78), rgb(56 189 248 / 0.68) 50%, rgb(192 132 252 / 0.66));
+  border-color: rgb(255 255 255 / 0.95);
+  box-shadow: 0 14px 40px -12px rgb(56 189 248 / 0.45), 0 1px 0 rgb(255 255 255 / 0.9) inset;
+}

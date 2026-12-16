@@ -9,7 +9,7 @@ import { api } from "@/lib/api";
 import { MOCK_MOUNTAINS } from "@/lib/mockData";
 import { MOCK_REWARDS } from "@/lib/userMockData";
 
-const rise = { initial: { opacity: 0, y: 28 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.2 }, transition: { duration: 0.55, ease: "easeOut" as const } };
+const rise = { initial: { opacity: 0, y: 28 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.2 }, transition: { duration: 0.45, ease: "easeOut" as const } };
 
 type Level = "aman" | "waspada" | "bahaya";
 interface Live {

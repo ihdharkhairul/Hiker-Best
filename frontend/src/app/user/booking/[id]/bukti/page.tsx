@@ -3,53 +3,40 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import UnifiedSidebar from "@/components/UnifiedSidebar";
-import { Camera, Upload } from "lucide-react";
+import { ArrowLeft, Camera, Upload } from "lucide-react";
+import { Card } from "@/components/panel/ui";
+import { Field, allErrors, areaCls, btnPrimary } from "@/components/panel/form";
+import { api, toForm } from "@/lib/api";
 
 export default function UploadBuktiPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const [peakPreview, setPeakPreview] = useState<string>("");
-  const [actPreview, setActPreview] = useState<string>("");
+  const [peak, setPeak] = useState<File | null>(null);
+  const [act, setAct] = useState<File | null>(null);
   const [desc, setDesc] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
 
-  function handleFile(e: React.ChangeEvent<HTMLInputElement>, setter: (val: string) => void) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setter(URL.createObjectURL(file));
+  async function submit() {
+    if (!peak || !act) { setErr("Kedua foto wajib diunggah."); return; }
+    setBusy(true); setErr(null);
+    try { await api(`/bookings/${id}/proof`, { method: "POST", form: toForm({ photo_peak: peak, photo_act: act, description: desc }) }); router.replace(`/user/booking/${id}`); }
+    catch (e) { setErr(allErrors(e)); setBusy(false); }
   }
+  const pick = (set: (f: File | null) => void) => (e: React.ChangeEvent<HTMLInputElement>) => set(e.target.files?.[0] ?? null);
 
   return (
-    <UnifiedSidebar role="user">
-      <form onSubmit={(e) => { e.preventDefault(); router.push(`/user/booking/${id}`); }} className="max-w-2xl space-y-6">
-        <div className="liquid-glass rounded-3xl p-6 flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-black text-slate-900">Upload Bukti Pendakian</h1>
-            <p className="text-xs text-slate-600">Setelah diverifikasi admin, sertifikat digital otomatis terbit.</p>
-          </div>
-          <Link href={`/user/booking/${id}`} className="btn btn-sm rounded-xl">Kembali</Link>
+    <div className="mx-auto max-w-2xl space-y-4">
+      <Link href={`/user/booking/${id}`} className="hb-mute inline-flex items-center gap-2 text-sm font-bold"><ArrowLeft className="h-4 w-4" /> Detail booking</Link>
+      <Card title="Unggah bukti pendakian" sub="Dua foto wajib: di puncak dan saat beraktivitas. Maksimal 5 MB per foto. Setelah admin memverifikasi, sertifikat terbit otomatis.">
+        <div className="space-y-4">
+          <Field label="Foto di puncak *"><input type="file" accept="image/*" className="file-input file-input-bordered w-full rounded-xl" onChange={pick(setPeak)} /></Field>
+          <Field label="Foto aktivitas pendakian *"><input type="file" accept="image/*" className="file-input file-input-bordered w-full rounded-xl" onChange={pick(setAct)} /></Field>
+          <Field label="Cerita singkat (opsional)"><textarea className={areaCls} value={desc} onChange={(e) => setDesc(e.target.value)} /></Field>
+          {err && <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm font-semibold text-rose-600">{err}</p>}
+          <button type="button" disabled={busy} onClick={submit} className={`${btnPrimary} w-full`}>{busy ? <Upload className="h-4 w-4 animate-pulse" /> : <Camera className="h-4 w-4" />} {busy ? "Mengunggah" : "Kirim bukti"}</button>
         </div>
-
-        <div className="rounded-3xl bg-white border border-slate-200 p-6 space-y-5">
-          <div>
-            <label className="font-bold text-sm block mb-2">1. Foto di Puncak *</label>
-            <input type="file" accept="image/*" onChange={(e) => handleFile(e, setPeakPreview)} className="file-input file-input-bordered w-full rounded-xl" required />
-            {peakPreview && <img src={peakPreview} alt="preview puncak" className="mt-3 h-48 w-full object-cover rounded-2xl" />}
-          </div>
-          <div>
-            <label className="font-bold text-sm block mb-2">2. Foto Aktivitas Pendakian *</label>
-            <input type="file" accept="image/*" onChange={(e) => handleFile(e, setActPreview)} className="file-input file-input-bordered w-full rounded-xl" required />
-            {actPreview && <img src={actPreview} alt="preview aktivitas" className="mt-3 h-48 w-full object-cover rounded-2xl" />}
-          </div>
-          <div>
-            <label className="font-bold text-sm block mb-2">Deskripsi Pendakian</label>
-            <textarea value={desc} onChange={(e) => setDesc(e.target.value)} className="textarea textarea-bordered w-full rounded-xl bg-white" rows={3} placeholder="Ceritakan pengalaman pendakian Anda..." />
-          </div>
-          <button type="submit" className="btn w-full rounded-xl bg-emerald-600 text-white border-none">
-            <Upload className="h-4 w-4" /> Kirim Bukti Pendakian
-          </button>
-        </div>
-      </form>
-    </UnifiedSidebar>
+      </Card>
+    </div>
   );
 }

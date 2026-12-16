@@ -30,6 +30,7 @@ class ProofController extends Controller
     /** Setujui bukti → booking selesai → sertifikat diterbitkan (jika belum ada). */
     public function approve(Request $request, HikingProof $proof, CertificateService $certificates)
     {
+        abort_unless($proof->status === 'pending', 422, 'Bukti ini sudah diproses.');
         $proof->update(['status' => 'approved', 'verified_by' => $request->user()->id, 'verified_at' => now()]);
 
         $booking = $proof->booking;
@@ -45,6 +46,7 @@ class ProofController extends Controller
 
     public function reject(Request $request, HikingProof $proof)
     {
+        abort_unless($proof->status === 'pending', 422, 'Bukti ini sudah diproses.');
         $note = $request->validate(['reject_note' => ['nullable', 'string']])['reject_note'] ?? null;
 
         $proof->update(['status' => 'rejected', 'reject_note' => $note ?: 'Foto tidak valid.']);

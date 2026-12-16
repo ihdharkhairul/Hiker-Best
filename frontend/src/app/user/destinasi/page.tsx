@@ -13,7 +13,7 @@ export default function UserDestinasiPage() {
           <p className="text-sm text-slate-600">Pilih gunung tujuan dan langsung lanjutkan ke pemesanan tiket.</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {MOCK_MOUNTAINS.map((m) => <MountainCard key={m.id} mountain={m} />)}
+          {MOCK_MOUNTAINS.map((m) => <MountainCard key={m.id} mountain={m} base="/user/destinasi" />)}
         </div>
       </div>
     </UnifiedSidebar>

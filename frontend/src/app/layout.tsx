@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import "./hikerbest-ui.css";
+import "./hikerbest-panel.css";
 import { AuthProvider } from "@/lib/auth";
 import IntroLoader from "@/components/IntroLoader";
 import LiquidFilter from "@/components/LiquidFilter";

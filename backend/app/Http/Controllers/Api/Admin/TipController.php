@@ -44,6 +44,9 @@ class TipController extends Controller
             unset($data['status']);
         }
         if ($request->hasFile('thumbnail')) {
+            if ($tip->thumbnail) {
+                Storage::disk('public')->delete('tips/'.$tip->thumbnail);
+            }
             $data['thumbnail'] = basename($request->file('thumbnail')->store('tips', 'public'));
         }
         $tip->update($data);

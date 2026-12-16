@@ -10,10 +10,27 @@ import { distanceKm, formatKm, useMountains, type MountainLite } from "@/lib/geo
 type MapLibreMap = maplibregl.Map;
 type Marker = maplibregl.Marker;
 type Theme = "light" | "dark" | "fullcolor";
-const STYLES: Record<"light" | "dark", string> = {
-  light: "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json",
-  dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+type BaseId = "jelajah" | "topo" | "satelit" | "gelap";
+
+const raster = (tiles: string[], attribution: string, maxzoom: number) =>
+  ({ version: 8, sources: { r: { type: "raster", tiles, tileSize: 256, attribution, maxzoom } }, layers: [{ id: "r", type: "raster", source: "r" }] }) as maplibregl.StyleSpecification;
+
+/**
+ * Peta dasar berwarna dan gratis tanpa API key:
+ * - Jelajah: OpenFreeMap Liberty (vektor, jalan, hutan, sungai, bangunan berwarna)
+ * - Topografi: OpenTopoMap (garis kontur dan jalur, paling cocok untuk pendaki)
+ * - Satelit: Esri World Imagery
+ */
+const BASES: Record<BaseId, { label: string; style: string | maplibregl.StyleSpecification }> = {
+  jelajah: { label: "Jelajah", style: "https://tiles.openfreemap.org/styles/liberty" },
+  topo: { label: "Topografi", style: raster(["https://a.tile.opentopomap.org/{z}/{x}/{y}.png", "https://b.tile.opentopomap.org/{z}/{x}/{y}.png", "https://c.tile.opentopomap.org/{z}/{x}/{y}.png"], "Data OpenStreetMap, SRTM | Tampilan OpenTopoMap (CC-BY-SA)", 17) },
+  satelit: { label: "Satelit", style: raster(["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], "Esri, Maxar, Earthstar Geographics", 18) },
+  gelap: { label: "Gelap", style: "https://tiles.openfreemap.org/styles/dark" },
 };
+const DIFF_COLOR: Record<string, [string, string]> = {
+  Mudah: ["#10b981", "#059669"], Sedang: ["#f59e0b", "#d97706"], Sulit: ["#f43f5e", "#e11d48"], "Sangat Sulit": ["#8b5cf6", "#7c3aed"],
+};
+const defaultBase = (th: Theme): BaseId => (th === "dark" ? "gelap" : "jelajah");
 const LINE_SRC = "hb-line";
 
 const readTheme = (): Theme => {
@@ -21,11 +38,12 @@ const readTheme = (): Theme => {
   return v === "dark" || v === "fullcolor" ? v : "light";
 };
 
-function pinElement(active: boolean): HTMLDivElement {
+function pinElement(active: boolean, difficulty = ""): HTMLDivElement {
+  const [c1, c2] = DIFF_COLOR[difficulty] ?? ["#059669", "#0d9488"];
   const el = document.createElement("div");
   el.className = "hb-pin";
   el.dataset.active = active ? "1" : "0";
-  el.innerHTML = `<div style="width:38px;height:38px;border-radius:50% 50% 50% 8%;transform:rotate(-45deg);background:linear-gradient(135deg,#059669,#0d9488);border:2.5px solid #fff;box-shadow:0 8px 18px rgba(4,47,38,.45);display:flex;align-items:center;justify-content:center"><svg style="transform:rotate(45deg)" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg></div>`;
+  el.innerHTML = `<div style="width:38px;height:38px;border-radius:50% 50% 50% 8%;transform:rotate(-45deg);background:linear-gradient(135deg,${c1},${c2});border:2.5px solid #fff;box-shadow:0 8px 18px rgba(4,47,38,.45);display:flex;align-items:center;justify-content:center"><svg style="transform:rotate(45deg)" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg></div>`;
   return el;
 }
 
@@ -48,7 +66,7 @@ function popupNode(m: MountainLite): HTMLElement {
   return box;
 }
 
-export default function MountainMap() {
+export default function MountainMap({ detailBase = "/destinasi" }: { detailBase?: string }) {
   const { mountains } = useMountains();
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
@@ -57,6 +75,9 @@ export default function MountainMap() {
   const [ready, setReady] = useState(false);
   const [slow, setSlow] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [base, setBase] = useState<BaseId | null>(null);
+  const [themeTick, setThemeTick] = useState(0);
+  const applied = useRef<string>("");
   const [me, setMe] = useState<[number, number] | null>(null);
   const [geoState, setGeoState] = useState<"idle" | "loading" | "denied" | "unsupported">("idle");
 
@@ -71,7 +92,7 @@ export default function MountainMap() {
     const theme = readTheme();
     const m = new maplibregl.Map({
       container: host.current,
-      style: STYLES[theme === "dark" ? "dark" : "light"],
+      style: BASES[defaultBase(theme)].style,
       center: [107.6, -7.0],
       zoom: 7.4,
       attributionControl: { compact: true },
@@ -87,8 +108,9 @@ export default function MountainMap() {
     const early = window.setTimeout(() => setReady(true), 1200);
     const late = window.setTimeout(() => { if (!m.loaded()) setSlow(true); }, 9000);
     map.current = m;
+    applied.current = defaultBase(theme);
 
-    const onTheme = () => m.setStyle(STYLES[readTheme() === "dark" ? "dark" : "light"]);
+    const onTheme = () => setThemeTick((n) => n + 1);
     window.addEventListener("hb-theme-change", onTheme);
     const mk = markers.current;
     return () => {
@@ -103,6 +125,16 @@ export default function MountainMap() {
     };
   }, []);
 
+  // Ganti peta dasar: pilihan pengguna, atau otomatis mengikuti tema bila belum memilih
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    const want = base ?? defaultBase(readTheme());
+    if (applied.current === want) return;
+    applied.current = want;
+    m.setStyle(BASES[want].style);
+  }, [base, themeTick, ready]);
+
   // Titik gunung
   useEffect(() => {
     const m = map.current;
@@ -112,7 +144,7 @@ export default function MountainMap() {
 
     const bounds = new maplibregl.LngLatBounds();
     located.forEach((mt) => {
-      const el = pinElement(false);
+      const el = pinElement(false, mt.difficulty);
       const popup = new maplibregl.Popup({ closeButton: false, offset: 26, className: "hb-popup" }).setDOMContent(popupNode(mt));
       const marker = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([mt.longitude as number, mt.latitude as number]).setPopup(popup).addTo(m);
       el.addEventListener("mouseenter", () => { if (!popup.isOpen()) marker.togglePopup(); });
@@ -173,6 +205,12 @@ export default function MountainMap() {
         <div ref={host} className="h-[420px] w-full sm:h-[520px]" role="region" aria-label="Peta gunung HikerBest" />
         {!ready && <div className="absolute inset-0 flex items-center justify-center bg-emerald-950/5"><span className="h-10 w-10 animate-pulse rounded-2xl bg-emerald-800" /></div>}
         {slow && <p role="status" className="absolute inset-x-3 top-16 z-10 rounded-2xl bg-amber-500/90 px-4 py-2.5 text-xs font-semibold text-white">Peta dasar belum termuat. Cek koneksi internet atau coba matikan pemblokir iklan untuk situs ini. Titik gunung tetap bisa dipilih dari daftar.</p>}
+        <div role="group" aria-label="Jenis peta" className="hb-liquid absolute bottom-3 left-3 z-10 flex gap-0.5 rounded-full p-1 text-[11px] font-bold shadow-lg">
+          {(Object.keys(BASES) as BaseId[]).map((id) => {
+            const on = (base ?? defaultBase(readTheme())) === id;
+            return <button key={id} type="button" aria-pressed={on} onClick={() => setBase(id)} className={`rounded-full px-3 py-1.5 transition ${on ? "bg-emerald-700 text-white shadow" : "text-slate-700 hover:bg-white/60"}`}>{BASES[id].label}</button>;
+          })}
+        </div>
         <button type="button" onClick={locate} disabled={geoState === "loading"} className="hb-liquid absolute left-3 top-3 z-10 flex h-11 items-center gap-2 rounded-full px-4 text-xs font-bold text-emerald-900 shadow-lg disabled:opacity-60">
           <LocateFixed className={`h-4 w-4 ${geoState === "loading" ? "animate-spin" : ""}`} /> {me ? "Perbarui lokasi" : "Lokasi saya"}
         </button>
@@ -208,7 +246,7 @@ export default function MountainMap() {
               {selected.rating_count > 0 ? `${selected.rating_avg.toFixed(1)} dari ${selected.rating_count} ulasan pendaki` : "Belum ada ulasan"}
             </p>
             {me && <p className="mt-1 text-[11px] text-slate-500">Jarak garis lurus, bukan jarak tempuh jalan.</p>}
-            <Link href={`/destinasi/${selected.slug}`} className="btn mt-4 h-11 w-full rounded-full border-none bg-emerald-800 text-white hover:bg-emerald-700">Lihat detail <ArrowRight className="h-4 w-4" /></Link>
+            <Link href={`${detailBase}/${selected.slug}`} className="btn mt-4 h-11 w-full rounded-full border-none bg-emerald-800 text-white hover:bg-emerald-700">Lihat detail <ArrowRight className="h-4 w-4" /></Link>
           </div>
         ) : (
           <div>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, CloudSun, Compass, House, LayoutDashboard, LogIn, Mountain, ScrollText, UserRound, X } from "lucide-react";
 import ThemeSwitcher from "./ThemeSwitcher";
 import { useAuth } from "@/lib/auth";
@@ -24,9 +24,7 @@ export default function NavbarLiquid() {
   const sheet = sheetFor === pathname;
   const setSheet = (v: boolean) => setSheetFor(v ? pathname : null);
   const [hover, setHover] = useState<string | null>(null);
-  const [compact, setCompact] = useState(false);
-  const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, "change", (v) => setCompact(v > 24));
+  // Navbar fixed: tinggi tetap dan tidak berubah saat digulir
 
   const dash = user?.role === "admin" ? "/admin/dashboard" : "/user/dashboard";
   const isActive = (h: string) => (h === "/" ? pathname === "/" : pathname.startsWith(h));
@@ -35,10 +33,10 @@ export default function NavbarLiquid() {
   return (
     <>
       {/* Desktop: pil kaca cair melayang di atas */}
-      <header className="sticky top-0 z-50 hidden px-6 pt-3 lg:block">
+      <header className="fixed inset-x-0 top-0 z-50 hidden px-6 pt-3 lg:block">
         <motion.nav
-          initial={{ y: -60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 140, damping: 18 }}
-          className={`hb-liquid hb-liquid-warp mx-auto flex max-w-6xl items-center justify-between rounded-full pl-4 pr-2 transition-[height,box-shadow] duration-500 ${compact ? "h-14 shadow-2xl shadow-emerald-900/15" : "h-16"}`}
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}
+          className="hb-liquid hb-liquid-warp hb-nav mx-auto flex h-16 max-w-6xl items-center justify-between rounded-full pl-4 pr-2 shadow-xl shadow-emerald-900/10"
         >
           <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="HikerBest beranda">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-800 text-white"><Mountain className="h-[18px] w-[18px]" /></span>
@@ -69,10 +67,12 @@ export default function NavbarLiquid() {
           </div>
         </motion.nav>
       </header>
+      {/* Penyangga setinggi navbar: navbar fixed tidak ikut bergeser atau mengecil saat digulir */}
+      <div aria-hidden className="hidden h-[76px] lg:block" />
 
       {/* Mobile: dock kaca cair melayang di bawah */}
       <nav aria-label="Navigasi utama" className="fixed inset-x-3 z-50 lg:hidden" style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-        <div className="hb-liquid grid grid-cols-5 rounded-[26px] p-1.5 shadow-2xl shadow-emerald-950/20">
+        <div className="hb-liquid hb-nav grid grid-cols-5 rounded-[26px] p-1.5 shadow-2xl shadow-emerald-950/20">
           {DOCK.map((n) => (
             <Link key={n.href} href={n.href} className={`relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[10px] font-bold ${isActive(n.href) ? "text-emerald-900" : "text-slate-600"}`}>
               {isActive(n.href) && <motion.span layoutId="hb-dock-pill" className="absolute inset-0 rounded-[20px] bg-lime-300/70" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
