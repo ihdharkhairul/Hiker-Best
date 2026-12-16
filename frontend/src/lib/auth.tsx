@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { api, tokenStore } from "./api";
+import { ApiError, api, tokenStore } from "./api";
 
 export interface AuthUser {
   id: number;
@@ -25,6 +25,8 @@ interface Ctx {
   login: (email: string, password: string, role: "user" | "admin") => Promise<AuthUser>;
   register: (input: RegisterInput) => Promise<AuthUser>;
   logout: () => Promise<void>;
+  /** Perbarui data user di memori dan cache setelah profil diubah. */
+  updateUser: (u: AuthUser) => void;
 }
 
 const AuthContext = createContext<Ctx | null>(null);
@@ -55,8 +57,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const me = await api<AuthUser>("/auth/me");
         if (alive) persist(me);
-      } catch {
-        if (alive) persist(null);
+      } catch (e) {
+        // Gagal terhubung (status 0) bukan berarti sesi habis: pertahankan pengguna dari cache.
+        if (alive && !(e instanceof ApiError && e.status === 0)) persist(null);
       } finally {
         if (alive) setReady(true);
       }
@@ -87,7 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     window.dispatchEvent(new Event("hb-auth-change"));
   }, [persist]);
 
-  const value = useMemo(() => ({ user, ready, login, register, logout }), [user, ready, login, register, logout]);
+  const value = useMemo(() => ({ user, ready, login, register, logout, updateUser: persist }), [user, ready, login, register, logout, persist]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

@@ -24,7 +24,8 @@ export default function RegistrasiPage() {
     setBusy(true);
     try {
       await register({ ...f, username: f.username.trim().toLowerCase(), email: f.email.trim().toLowerCase() });
-      router.replace("/user/dashboard");
+      const nx = new URLSearchParams(window.location.search).get("next");
+      router.replace(nx && nx.startsWith("/") && !nx.startsWith("//") ? nx : "/user/dashboard");
     } catch (err) {
       setError(errMsg(err));
     } finally {

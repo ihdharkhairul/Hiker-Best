@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Layers, MapPin, Mountain as MountainIcon, Wind, Route, Images, Ticket } from "lucide-react";
+import { Layers, MapPin, Mountain as MountainIcon, Wind, Route, Images } from "lucide-react";
 import { MOCK_MOUNTAINS } from "@/lib/mockData";
 import MountainCard from "@/components/MountainCard";
 import ReviewSection from "@/components/reviews/ReviewSection";
+import BookCta from "@/components/BookCta";
 
 export default function DetailGunungPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -26,7 +27,7 @@ export default function DetailGunungPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => setExplode((v) => !v)} className="btn rounded-2xl bg-white border border-slate-200 text-slate-800"><Layers className="h-4 w-4 text-emerald-600" /> {explode ? "Satukan Layer" : "Exploded View"}</button>
-          <Link href="/user/dashboard" className="btn rounded-2xl bg-emerald-600 text-white border-none shadow-md"><Ticket className="h-4 w-4" /> Booking Sekarang</Link>
+          <BookCta slug={mountain.slug} />
         </div>
       </div>
 

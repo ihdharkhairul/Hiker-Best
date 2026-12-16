@@ -1,93 +1,85 @@
 "use client";
 
 import Link from "next/link";
-import UnifiedSidebar from "@/components/UnifiedSidebar";
-import { AreaTrend, HBars, Donut } from "@/components/charts/HbCharts";
-import { MOCK_MOUNTAINS, MOCK_STATS, MOCK_TIPS } from "@/lib/mockData";
-import { BOOKINGS_MONTHLY, TOP_MOUNTAINS, BOOKING_STATUS, RECENT_ACTIVITY } from "@/lib/chartData";
-import { Users, Mountain, Ticket, Award, BookOpen, CloudSun, TrendingUp } from "lucide-react";
+import { Award, BookOpen, CloudSun, Mountain, Ticket, Users } from "lucide-react";
+import { AreaTrend, Donut, HBars } from "@/components/charts/HbCharts";
+import PanelMap from "@/components/map/PanelMap";
+import { Card, Empty, Kpi, Skeleton, StatusBadge } from "@/components/panel/ui";
+import { formatDate } from "@/lib/api";
+import { useApi } from "@/lib/useApi";
 
-const BADGE: Record<string, string> = {
-  Pending: "bg-amber-400/15 text-amber-300", Disetujui: "bg-emerald-400/15 text-emerald-300", Selesai: "bg-lime-300/15 text-lime-300",
-};
+interface Dash {
+  total_users: number; total_mountains: number; total_bookings: number; total_certs: number; total_tips: number; total_weather: number;
+  pending_bookings: number; pending_proofs: number;
+  recent_users: { id: number; name: string; email: string; created_at: string }[];
+  recent_bookings: { id: number; booking_code: string; status: string; hike_date: string; user?: { name: string }; mountain?: { name: string } }[];
+  recent_certs: { id: number; cert_number: string; issued_at: string; user?: { name: string }; mountain?: { name: string } }[];
+  top_mountains: { name: string; total_bookings: number }[];
+  chart: { labels: string[]; values: number[] };
+}
 
 export default function AdminDashboardPage() {
-  const cards = [
-    { label: "Total User", value: MOCK_STATS.users, delta: 8, icon: Users },
-    { label: "Total Gunung", value: MOCK_MOUNTAINS.length, delta: 0, icon: Mountain },
-    { label: "Total Booking", value: MOCK_STATS.bookings, delta: 12, icon: Ticket },
-    { label: "Total Sertifikat", value: MOCK_STATS.certificates, delta: 6, icon: Award },
-    { label: "Total Artikel", value: MOCK_TIPS.length, delta: 3, icon: BookOpen },
-    { label: "Data Cuaca", value: MOCK_MOUNTAINS.length, delta: 5, icon: CloudSun },
-  ];
-  const total = BOOKING_STATUS.reduce((a, b) => a + b.v, 0);
+  const { data, error, loading } = useApi<Dash>("/admin/dashboard");
+
+  if (loading) return <div className="grid gap-4"><div className="grid grid-cols-2 gap-4 xl:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} />)}</div><Skeleton className="h-72" /></div>;
+  if (error || !data) return <Empty text={error ?? "Data dashboard belum bisa dimuat."} />;
+
+  const trend = data.chart.labels.map((m, i) => ({ m, v: data.chart.values[i] }));
+  const done = Math.max(data.total_bookings - data.pending_bookings, 0);
 
   return (
-    <UnifiedSidebar role="admin">
-      <div className="space-y-4">
-        <div className="hb-dark-card flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5 sm:p-6">
-          <div>
-            <h1 className="text-xl font-black text-white sm:text-2xl">Dashboard Admin</h1>
-            <p className="text-xs text-emerald-100/70 sm:text-sm">Ringkasan operasional HikerBest</p>
-          </div>
-          <div className="flex gap-2">
-            <Link href="/admin/booking" className="rounded-full bg-amber-400/15 px-3.5 py-2 text-xs font-bold text-amber-300">24 Booking Pending</Link>
-            <Link href="/admin/bukti" className="rounded-full bg-sky-400/15 px-3.5 py-2 text-xs font-bold text-sky-300">Bukti Menunggu</Link>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-          {cards.map((c) => (
-            <div key={c.label} className="hb-dark-card flex items-start justify-between rounded-3xl p-4 sm:p-5">
-              <div>
-                <div className="text-[11px] font-bold uppercase tracking-wide text-emerald-100/60">{c.label}</div>
-                <div className="mt-1 text-2xl font-black text-white sm:text-3xl">{c.value.toLocaleString("id-ID")}</div>
-                <div className="mt-1 flex items-center gap-1 text-[11px] font-bold text-lime-300"><TrendingUp className="h-3 w-3" /> {c.delta}% bulan ini</div>
-              </div>
-              <div className="rounded-2xl bg-lime-300/15 p-2.5 text-lime-300"><c.icon className="h-5 w-5" /></div>
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-          <div className="hb-dark-card rounded-3xl p-5 xl:col-span-2">
-            <h3 className="font-extrabold text-white">Booking per Bulan</h3>
-            <p className="mb-3 text-xs text-emerald-100/60">6 bulan terakhir</p>
-            <div className="h-60 sm:h-72"><AreaTrend data={BOOKINGS_MONTHLY} xKey="m" yKey="v" id="adm-book" color="#059669" /></div>
-          </div>
-          <div className="hb-dark-card rounded-3xl p-5">
-            <h3 className="font-extrabold text-white">Status Booking</h3>
-            <p className="mb-3 text-xs text-emerald-100/60">Distribusi saat ini</p>
-            <div className="h-48"><Donut data={BOOKING_STATUS} center={`${total}\nbooking`} /></div>
-            <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px] font-semibold text-emerald-50/80">
-              {BOOKING_STATUS.map((s) => (
-                <div key={s.name} className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />{s.name} · {s.v}</div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-          <div className="hb-dark-card rounded-3xl p-5 xl:col-span-2">
-            <h3 className="font-extrabold text-white">Gunung Terpopuler</h3>
-            <p className="mb-3 text-xs text-emerald-100/60">Berdasarkan jumlah booking</p>
-            <div className="h-60"><HBars data={TOP_MOUNTAINS} xKey="name" yKey="v" /></div>
-          </div>
-          <div className="hb-dark-card rounded-3xl p-5">
-            <h3 className="font-extrabold text-white">Aktivitas Terbaru</h3>
-            <p className="mb-3 text-xs text-emerald-100/60">User, booking, sertifikat</p>
-            <ul className="space-y-3">
-              {RECENT_ACTIVITY.map((r, i) => (
-                <li key={i} className="flex items-center gap-3 text-sm text-emerald-50">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lime-300/20 text-xs font-extrabold text-lime-300">{r.ic}</span>
-                  <div className="min-w-0 flex-1"><div className="truncate text-[13px] font-semibold">{r.text}</div><div className="text-[11px] text-emerald-100/55">{r.time}</div></div>
-                  {r.status && <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${BADGE[r.status]}`}>{r.status}</span>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <Kpi label="Total Pengguna" value={data.total_users.toLocaleString("id-ID")} hint="Akun pendaki terdaftar" icon={Users} tone="sky" />
+        <Kpi label="Gunung Aktif" value={data.total_mountains} hint="Terbuka dan ditutup sementara" icon={Mountain} tone="emerald" />
+        <Kpi label="Booking Pending" value={data.pending_bookings} hint={`${data.pending_proofs} bukti menunggu`} icon={Ticket} tone="amber" />
+        <Kpi label="Sertifikat Terbit" value={data.total_certs.toLocaleString("id-ID")} hint={`${data.total_tips} artikel tips`} icon={Award} tone="violet" />
       </div>
-    </UnifiedSidebar>
+
+      <div className="grid gap-4 xl:grid-cols-3">
+        <Card title="Booking per Bulan" sub={`Tahun ${new Date().getFullYear()}`} className="xl:col-span-2"
+          action={<div className="flex gap-2"><Link href="/admin/booking" className="btn btn-xs rounded-full border-none bg-amber-500/15 font-bold text-amber-600">{data.pending_bookings} pending</Link><Link href="/admin/bukti" className="btn btn-xs rounded-full border-none bg-violet-500/15 font-bold text-violet-600">{data.pending_proofs} bukti</Link></div>}>
+          <div className="h-64 sm:h-72"><AreaTrend data={trend} xKey="m" yKey="v" id="adm-book" color="#10b981" /></div>
+        </Card>
+        <Card title="Status Booking" sub="Menunggu dibanding sudah diproses">
+          <div className="h-52"><Donut data={[{ name: "Menunggu", v: Math.max(data.pending_bookings, 0.0001), color: "#f59e0b" }, { name: "Diproses", v: Math.max(done, 0.0001), color: "#10b981" }]} center={`${data.total_bookings}`} /></div>
+          <div className="mt-3 flex justify-center gap-5 text-xs font-bold"><span className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-full bg-amber-500" />Menunggu {data.pending_bookings}</span><span className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-full bg-emerald-500" />Diproses {done}</span></div>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-3">
+        <Card title="Gunung Terpopuler" sub="Berdasarkan jumlah booking">
+          {data.top_mountains.length === 0 ? <Empty text="Belum ada data booking." /> : <div className="h-60"><HBars data={data.top_mountains.map((t) => ({ name: (t.name ?? "").replace("Gunung ", ""), v: t.total_bookings }))} xKey="name" yKey="v" /></div>}
+        </Card>
+        <Card title="Booking Terbaru" className="xl:col-span-2" action={<Link href="/admin/booking" className="hb-ico hb-tone-amber text-xs font-bold">Kelola</Link>}>
+          {data.recent_bookings.length === 0 ? <Empty text="Belum ada booking." /> : (
+            <div className="overflow-x-auto"><table className="w-full min-w-[480px] text-sm">
+              <thead><tr className="hb-mute text-left text-[11px] uppercase tracking-wide"><th className="pb-2 font-bold">Kode</th><th className="pb-2 font-bold">Pendaki</th><th className="pb-2 font-bold">Gunung</th><th className="pb-2 font-bold">Status</th></tr></thead>
+              <tbody className="divide-y divide-[var(--p-card-b)]">{data.recent_bookings.map((b) => <tr key={b.id}><td className="py-2.5 font-mono text-xs">{b.booking_code}</td><td className="py-2.5 font-semibold">{b.user?.name}</td><td className="py-2.5">{b.mountain?.name}</td><td className="py-2.5"><StatusBadge status={b.status} /></td></tr>)}</tbody>
+            </table></div>
+          )}
+        </Card>
+      </div>
+
+      <Card title="Peta Gunung" sub="Sebaran gunung beserta tingkat kesulitan (warna titik). Koordinat diatur di menu Gunung.">
+        <PanelMap role="admin" />
+      </Card>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card title="Pengguna Baru" action={<Link href="/admin/users" className="hb-ico hb-tone-sky text-xs font-bold">Semua</Link>}>
+          <ul className="space-y-2.5">{data.recent_users.map((u) => (
+            <li key={u.id} className="flex items-center gap-3"><span className="hb-tone-sky hb-chip flex h-9 w-9 items-center justify-center rounded-full text-sm font-black">{u.name.charAt(0).toUpperCase()}</span>
+              <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{u.name}</p><p className="hb-mute truncate text-[11px]">{u.email}</p></div><span className="hb-mute text-[11px]">{formatDate(u.created_at)}</span></li>
+          ))}</ul>
+        </Card>
+        <Card title="Sertifikat Terbaru" action={<Link href="/admin/sertifikat" className="hb-ico hb-tone-violet text-xs font-bold">Semua</Link>}>
+          {data.recent_certs.length === 0 ? <Empty text="Belum ada sertifikat." /> : <ul className="space-y-2.5">{data.recent_certs.map((c) => (
+            <li key={c.id} className="flex items-center gap-3"><span className="hb-tone-violet hb-chip flex h-9 w-9 items-center justify-center rounded-xl"><Award className="h-4 w-4" /></span>
+              <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{c.user?.name} &middot; {c.mountain?.name}</p><p className="hb-mute text-[11px]">{c.cert_number}</p></div><span className="hb-mute text-[11px]">{formatDate(c.issued_at)}</span></li>
+          ))}</ul>}
+        </Card>
+      </div>
+      <p className="hb-mute flex items-center justify-center gap-4 text-[11px]"><span className="flex items-center gap-1"><CloudSun className="h-3.5 w-3.5" />{data.total_weather} catatan cuaca</span><span className="flex items-center gap-1"><BookOpen className="h-3.5 w-3.5" />{data.total_tips} tips</span></p>
+    </div>
   );
 }

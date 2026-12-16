@@ -54,7 +54,8 @@ class BookingController extends Controller
     {
         $this->ensureOwner($request, $booking);
         abort_unless(in_array($booking->status, ['approved', 'ongoing'], true), 422, 'Booking belum disetujui.');
-        abort_if($booking->proof()->exists(), 422, 'Bukti sudah pernah diunggah.');
+        abort_if($booking->proof()->where('status', '!=', 'rejected')->exists(), 422, 'Bukti sudah pernah diunggah.');
+        $booking->proof()->where('status', 'rejected')->delete();
 
         $request->validate([
             'photo_peak' => ['required', 'image', 'max:5120'],

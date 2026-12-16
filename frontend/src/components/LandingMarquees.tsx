@@ -243,7 +243,7 @@ export function WeatherMarquee() {
         </div>
       )}
       {items && items.length === 0 && <p className="mx-auto max-w-7xl px-4 text-sm font-medium text-slate-500 sm:px-6">Data BMKG belum tersedia untuk gunung mana pun.</p>}
-      {items && items.length > 0 && <Marquee label="Cuaca gunung" direction="left" secondsPerItem={7} items={items.map((w) => <WeatherCard key={w.mountain.slug} w={w} />)} />}
+      {items && items.length > 0 && <Marquee label="Cuaca gunung" direction="left" secondsPerItem={6} items={items.map((w) => <WeatherCard key={w.mountain.slug} w={w} />)} />}
       <p className="mt-3 text-center text-[11px] text-slate-400">Prakiraan kawasan sekitar gunung. Puncak biasanya lebih dingin dan berangin. Sumber: BMKG.</p>
     </section>
   );

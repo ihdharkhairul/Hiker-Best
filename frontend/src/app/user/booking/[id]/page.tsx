@@ -2,34 +2,51 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import UnifiedSidebar from "@/components/UnifiedSidebar";
-import { MOCK_USER_BOOKINGS } from "@/lib/mockData";
-import { Upload, ArrowLeft } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, Award, Camera, Map as MapIcon } from "lucide-react";
+import StatusFlow from "@/components/booking/StatusFlow";
+import { Card, Empty, Skeleton, StatusBadge } from "@/components/panel/ui";
+import { allErrors } from "@/components/panel/form";
+import { api, formatDate, rupiah } from "@/lib/api";
+import type { Booking } from "@/lib/types";
+import { useApi } from "@/lib/useApi";
 
 export default function UserBookingDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const booking = MOCK_USER_BOOKINGS.find((b) => String(b.id) === id) || MOCK_USER_BOOKINGS[0];
+  const { data, error, loading, reload } = useApi<{ data: Booking }>(`/bookings/${id}`);
+  const [msg, setMsg] = useState<string | null>(null);
+  const b = data?.data;
+
+  async function cancel() {
+    if (!window.confirm("Batalkan booking ini?")) return;
+    try { await api(`/bookings/${id}/cancel`, { method: "PATCH" }); reload(); } catch (e) { setMsg(allErrors(e)); }
+  }
+
+  if (loading) return <Skeleton className="h-96" />;
+  if (error || !b) return <Card><Empty text={error ?? "Booking tidak ditemukan."} /></Card>;
+  const canProof = (b.status === "approved" || b.status === "ongoing") && (!b.proof || b.proof.status === "rejected");
+  const rows: [string, string][] = [
+    ["Kode booking", b.booking_code], ["Gunung", b.mountain?.name ?? "-"], ["Jenis", b.hiking_type === "camp" ? "Camp" : "Tektok"], ["Jalur", b.trail ?? "-"],
+    ["Tanggal", b.hike_end_date ? `${formatDate(b.hike_date)} s/d ${formatDate(b.hike_end_date)}` : formatDate(b.hike_date)], ["Peserta", `${b.participants} orang`],
+    ["Pendaki utama", `${b.full_name} (${b.phone})`], ["Kontak darurat", `${b.emergency_name} (${b.emergency_phone})`], ["Pembayaran", b.payment_method.replace("_", " ")], ["Total", rupiah(b.total_price)],
+  ];
 
   return (
-    <UnifiedSidebar role="user">
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-black text-slate-900">Detail Booking #{booking.code}</h1>
-          <Link href="/user/booking" className="btn btn-sm rounded-xl"><ArrowLeft className="h-4 w-4" /> Kembali</Link>
-        </div>
-        <div className="rounded-3xl bg-white border border-slate-200 p-6 space-y-3 text-sm">
-          <div className="flex justify-between"><span className="text-slate-500">Gunung</span><span className="font-bold">{booking.mountain}</span></div>
-          <div className="flex justify-between"><span className="text-slate-500">Tanggal Mendaki</span><span className="font-bold">{booking.date}</span></div>
-          <div className="flex justify-between"><span className="text-slate-500">Jumlah Peserta</span><span className="font-bold">{booking.participants} orang</span></div>
-          <div className="flex justify-between"><span className="text-slate-500">Total Biaya</span><span className="font-bold text-emerald-700">Rp {booking.total.toLocaleString("id-ID")}</span></div>
-          <div className="flex justify-between"><span className="text-slate-500">Status</span><span className="badge badge-soft badge-success">{booking.status}</span></div>
-          <div className="pt-4">
-            <Link href={`/user/booking/${booking.id}/bukti`} className="btn rounded-xl bg-emerald-600 text-white border-none">
-              <Upload className="h-4 w-4" /> Upload Bukti Pendakian (2 Foto)
-            </Link>
-          </div>
-        </div>
+    <div className="space-y-4">
+      <Link href="/user/booking" className="hb-mute inline-flex items-center gap-2 text-sm font-bold"><ArrowLeft className="h-4 w-4" /> Booking saya</Link>
+      <Card title={b.mountain?.name} sub={`Dibuat ${formatDate(b.created_at)}`} action={<StatusBadge status={b.status} />}><StatusFlow status={b.status} />
+        {b.admin_notes && <p className="hb-tone-amber hb-chip mt-3 rounded-2xl p-3 text-sm font-semibold">Catatan admin: {b.admin_notes}</p>}
+        {b.proof?.status === "rejected" && <p className="hb-tone-rose hb-chip mt-3 rounded-2xl p-3 text-sm font-semibold">Bukti ditolak: {b.proof.reject_note}. Silakan unggah ulang.</p>}
+        {b.proof?.status === "pending" && <p className="hb-tone-sky hb-chip mt-3 rounded-2xl p-3 text-sm font-semibold">Bukti sudah diunggah dan menunggu verifikasi admin.</p>}
+      </Card>
+      <Card title="Rincian"><dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">{rows.map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-[var(--p-card-b)] py-1.5"><dt className="hb-mute">{k}</dt><dd className="text-right font-bold">{v}</dd></div>)}</dl></Card>
+      {msg && <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm font-semibold text-rose-600">{msg}</p>}
+      <div className="flex flex-wrap gap-2">
+        {b.status === "pending" && <button type="button" onClick={cancel} className="btn rounded-xl border border-rose-400 bg-transparent text-rose-600">Batalkan booking</button>}
+        {["approved", "ongoing", "completed"].includes(b.status) && <Link href="/user/peta-offline" className="btn rounded-xl border-none bg-sky-600 text-white"><MapIcon className="h-4 w-4" /> Peta offline</Link>}
+        {canProof && <Link href={`/user/booking/${b.id}/bukti`} className="btn rounded-xl border-none bg-emerald-700 text-white"><Camera className="h-4 w-4" /> Unggah bukti pendakian</Link>}
+        {b.certificate && <Link href="/user/sertifikat" className="btn rounded-xl border-none bg-amber-500 text-white"><Award className="h-4 w-4" /> Lihat sertifikat {b.certificate.cert_number}</Link>}
       </div>
-    </UnifiedSidebar>
+    </div>
   );
 }

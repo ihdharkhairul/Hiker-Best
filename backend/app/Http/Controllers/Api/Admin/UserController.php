@@ -101,9 +101,13 @@ class UserController extends Controller
         return response()->noContent();
     }
 
-    public function toggle(User $user)
+    public function toggle(Request $request, User $user)
     {
+        abort_if($user->id === $request->user()->id, 422, 'Tidak bisa menonaktifkan akun sendiri.');
         $user->update(['status' => $user->status === 'active' ? 'inactive' : 'active']);
+        if ($user->status !== 'active') {
+            $user->tokens()->delete();
+        }
 
         return new UserResource($user->fresh());
     }
