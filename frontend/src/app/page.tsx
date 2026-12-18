@@ -1,3 +1,4 @@
+import SplitWords from "@/components/motion/SplitWords";
 import Link from "next/link";
 import HeroVideo from "@/components/HeroVideo";
 import { ActivitySection } from "@/components/LandingExtras";
@@ -24,8 +25,7 @@ export default function HomePage() {
       <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="badge badge-soft badge-warning mb-2 font-bold">Panduan Mendaki</span>
-            <h2 className="text-2xl font-black text-slate-900 sm:text-3xl">Tips <span className="text-amber-600">Mendaki</span> Terpilih</h2>
+            <h2 className="text-2xl font-black text-slate-900 sm:text-3xl"><SplitWords text="Tips" /> <SplitWords text="Mendaki" className="text-amber-600" delay={0.1} /> <SplitWords text="Terpilih" delay={0.2} /></h2>
           </div>
           <Link href="/tips" className="btn btn-outline btn-sm rounded-xl border-amber-300 text-amber-700 hover:bg-amber-500 hover:text-white">
             Lihat Semua Tips <ArrowRight className="h-3.5 w-3.5" />
@@ -47,7 +47,7 @@ export default function HomePage() {
       {/* CTA */}
       <section className="mx-auto mt-16 max-w-4xl px-4 sm:px-6">
         <div className="liquid-glass rounded-[2.2rem] p-8 text-center sm:p-12">
-          <h2 className="text-2xl font-black text-slate-900 sm:text-4xl">Mulai Petualangan <span className="text-emerald-600">Sekarang</span></h2>
+          <h2 className="text-2xl font-black text-slate-900 sm:text-4xl"><SplitWords text="Mulai Petualangan" /> <SplitWords text="Sekarang" className="text-emerald-600" delay={0.2} /></h2>
           <p className="mx-auto mt-3 max-w-lg text-sm text-slate-600 sm:text-base">Daftar gratis dan nikmati booking online, checklist kesiapan, info cuaca BMKG, dan sertifikat digital summit.</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link href="/registrasi" className="btn rounded-2xl border-none bg-gradient-to-r from-emerald-600 to-teal-600 px-7 text-white"><UserPlus className="h-4 w-4" /> Daftar Gratis</Link>

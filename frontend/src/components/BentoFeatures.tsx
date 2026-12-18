@@ -1,5 +1,6 @@
 "use client";
 
+import SplitWords from "@/components/motion/SplitWords";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -49,10 +50,9 @@ export default function BentoFeatures() {
   const place = cur ? [cur.area?.desa, cur.area?.kecamatan].filter(Boolean).join(", ") : "";
 
   return (
-    <section className="mx-auto mt-14 max-w-7xl px-4 sm:px-6">
+    <section className="relative mx-auto mt-4 max-w-7xl px-4 sm:mt-6 sm:px-6">
       <div className="mb-7 text-center sm:text-left">
-        <span className="inline-block rounded-full bg-lime-300/50 px-3 py-1 text-xs font-extrabold text-emerald-900">Semua yang kamu butuhkan</span>
-        <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-900 sm:text-4xl">Siap Mendaki, <span className="text-emerald-600">Tanpa Ribet</span></h2>
+        <h2 className="text-2xl font-black tracking-tight text-slate-900 sm:text-4xl"><SplitWords text="Siap Mendaki," /> <SplitWords text="Tanpa Ribet" className="text-emerald-600" delay={0.2} /></h2>
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
         <motion.div {...rise} className="relative min-h-[360px] overflow-hidden rounded-3xl bg-emerald-950 text-white md:col-span-7">

@@ -25,10 +25,10 @@ export const MOCK_EQUIPMENT = [
 ];
 
 export const MOCK_REWARDS = [
-  { name: "bronze_hiker", label: "Bronze Hiker", icon: "🥉", min: 1, max: 3, color: "#cd7f32", desc: "Pendaki pemula yang menaklukkan 1-3 gunung" },
-  { name: "silver_hiker", label: "Silver Hiker", icon: "🥈", min: 4, max: 7, color: "#94a3b8", desc: "Pendaki menengah yang menaklukkan 4-7 gunung" },
-  { name: "gold_hiker", label: "Gold Hiker", icon: "🥇", min: 8, max: 15, color: "#eab308", desc: "Pendaki berpengalaman dengan 8-15 puncak" },
-  { name: "expert_hiker", label: "Expert Hiker", icon: "🏆", min: 16, max: null, color: "#10b981", desc: "Pendaki expert dengan 16+ gunung tertaklukkan" },
+  { name: "bronze_hiker", label: "Bronze Hiker", icon: "bronze", min: 1, max: 3, color: "#cd7f32", desc: "Pendaki pemula yang menaklukkan 1-3 gunung" },
+  { name: "silver_hiker", label: "Silver Hiker", icon: "silver", min: 4, max: 7, color: "#94a3b8", desc: "Pendaki menengah yang menaklukkan 4-7 gunung" },
+  { name: "gold_hiker", label: "Gold Hiker", icon: "gold", min: 8, max: 15, color: "#eab308", desc: "Pendaki berpengalaman dengan 8-15 puncak" },
+  { name: "expert_hiker", label: "Expert Hiker", icon: "expert", min: 16, max: null, color: "#10b981", desc: "Pendaki expert dengan 16+ gunung tertaklukkan" },
 ];
 
 export const MOCK_HISTORY = [

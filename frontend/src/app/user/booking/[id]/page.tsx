@@ -10,20 +10,23 @@ import { allErrors } from "@/components/panel/form";
 import { api, formatDate, rupiah } from "@/lib/api";
 import type { Booking } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
+import { useConfirm, useToast } from "@/components/ui/Feedback";
 
 export default function UserBookingDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { data, error, loading, reload } = useApi<{ data: Booking }>(`/bookings/${id}`);
   const [msg, setMsg] = useState<string | null>(null);
   const b = data?.data;
+  const confirm = useConfirm();
+  const toast = useToast();
 
   async function cancel() {
-    if (!window.confirm("Batalkan booking ini?")) return;
-    try { await api(`/bookings/${id}/cancel`, { method: "PATCH" }); reload(); } catch (e) { setMsg(allErrors(e)); }
+    if (!(await confirm({ title: "Batalkan booking?", message: "Booking ini akan dibatalkan dan tidak dapat dikembalikan.", confirmLabel: "Ya, batalkan", cancelLabel: "Kembali", danger: true }))) return;
+    try { await api(`/bookings/${id}/cancel`, { method: "PATCH" }); reload(); toast.success("Booking dibatalkan."); } catch (e) { setMsg(allErrors(e)); }
   }
 
   if (loading) return <Skeleton className="h-96" />;
-  if (error || !b) return <Card><Empty text={error ?? "Booking tidak ditemukan."} /></Card>;
+  if (error || !b) return <Card><Empty kind={error ? "error" : "empty"} text={error ?? "Booking tidak ditemukan."} action={<Link href="/user/booking" className="hb-btn hb-btn-ghost">Kembali ke Booking Saya</Link>} /></Card>;
   const canProof = (b.status === "approved" || b.status === "ongoing") && (!b.proof || b.proof.status === "rejected");
   const rows: [string, string][] = [
     ["Kode booking", b.booking_code], ["Gunung", b.mountain?.name ?? "-"], ["Jenis", b.hiking_type === "camp" ? "Camp" : "Tektok"], ["Jalur", b.trail ?? "-"],
@@ -44,7 +47,7 @@ export default function UserBookingDetailPage() {
       <div className="flex flex-wrap gap-2">
         {b.status === "pending" && <button type="button" onClick={cancel} className="btn rounded-xl border border-rose-400 bg-transparent text-rose-600">Batalkan booking</button>}
         {["approved", "ongoing", "completed"].includes(b.status) && <Link href="/user/peta-offline" className="btn rounded-xl border-none bg-sky-600 text-white"><MapIcon className="h-4 w-4" /> Peta offline</Link>}
-        {canProof && <Link href={`/user/booking/${b.id}/bukti`} className="btn rounded-xl border-none bg-emerald-700 text-white"><Camera className="h-4 w-4" /> Unggah bukti pendakian</Link>}
+        {canProof && <Link href={`/user/booking/${b.id}/bukti`} className="hb-btn hb-btn-primary"><Camera className="h-4 w-4" aria-hidden /> Unggah bukti pendakian</Link>}
         {b.certificate && <Link href="/user/sertifikat" className="btn rounded-xl border-none bg-amber-500 text-white"><Award className="h-4 w-4" /> Lihat sertifikat {b.certificate.cert_number}</Link>}
       </div>
     </div>

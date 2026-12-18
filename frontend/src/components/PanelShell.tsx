@@ -5,12 +5,14 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, ExternalLink, Home, LayoutGrid, LogOut, Mountain, Search, X } from "lucide-react";
+import { Bell, ExternalLink, LayoutGrid, LogOut, Mountain, Search, X } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useApi } from "@/lib/useApi";
+import AccountMenu from "./panel/AccountMenu";
+import SplitWords from "./motion/SplitWords";
 import LiveClock from "./LiveClock";
 import ThemeSwitcher from "./ThemeSwitcher";
-import { ADMIN_MENU, DOCK, USER_MENU, pageMeta, type MenuItem } from "./panel/menus";
+import { ADMIN_MENU, DOCK, USER_MENU, groupMenu, pageMeta, type MenuItem } from "./panel/menus";
 
 const ShellCtx = createContext(false);
 /** true bila komponen berada di dalam PanelShell (sidebar sudah dipasang di layout, jangan dipasang lagi). */
@@ -31,13 +33,23 @@ function heroImage(key: string): string {
   return HERO_IMAGES[h % HERO_IMAGES.length];
 }
 
+/** Logo kecil: satu bentuk, satu warna merek. */
+function Mark({ size = "h-10 w-10" }: { size?: string }) {
+  return <span className={`${size} flex shrink-0 items-center justify-center rounded-[var(--hb-r-md)] bg-[var(--hb-forest)] text-[var(--hb-surface)]`}><Mountain className="h-5 w-5" aria-hidden /></span>;
+}
+
+function Count({ n, label }: { n: number; label: string }) {
+  if (n <= 0) return null;
+  return <span className="hb-count ml-auto" aria-label={`${n} ${label}`}>{n > 99 ? "99+" : n}</span>;
+}
+
 function PanelSearch({ menu }: { menu: MenuItem[] }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [rect, setRect] = useState<{ top: number; left: number; width: number } | null>(null);
   const box = useRef<HTMLDivElement>(null);
-  const hits = useMemo(() => (q.trim() ? menu.filter((m) => m.label.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6) : []), [q, menu]);
+  const hits = useMemo(() => (q.trim() ? menu.filter((m) => `${m.label} ${m.group}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6) : []), [q, menu]);
 
   useEffect(() => {
     if (!open) return;
@@ -55,24 +67,27 @@ function PanelSearch({ menu }: { menu: MenuItem[] }) {
   function go(href: string) { setOpen(false); setQ(""); router.push(href); }
 
   return (
-    <div ref={box} className="relative hidden md:block">
-      <label className="hb-glass-chip flex h-10 w-56 items-center gap-2 px-3 lg:w-72">
-        <Search className="h-4 w-4 shrink-0 opacity-80" />
+    <div ref={box} className="relative hidden lg:block">
+      <label className="hb-bar-chip h-11 w-64 gap-2 px-3 xl:w-80">
+        <Search className="hb-mute h-4 w-4 shrink-0" aria-hidden />
         <input
           value={q}
           onChange={(e) => { setQ(e.target.value); show(); }}
           onFocus={show}
           onKeyDown={(e) => { if (e.key === "Enter" && hits[0]) go(hits[0].href); if (e.key === "Escape") setOpen(false); }}
-          placeholder="Cari menu..."
+          placeholder="Cari menu, misalnya cuaca"
           aria-label="Cari menu panel"
-          className="w-full bg-transparent text-sm font-medium text-white outline-none placeholder:text-white/70"
+          className="w-full bg-transparent text-sm font-medium outline-none placeholder:text-[var(--hb-mute)]"
         />
       </label>
-      {open && rect && hits.length > 0 && createPortal(
-        <div data-ps-menu className="hb-panel hb-card fixed z-[300] p-1.5 shadow-2xl" style={{ top: rect.top, left: rect.left, width: Math.max(rect.width, 240) }}>
+      {open && rect && q.trim() !== "" && createPortal(
+        <div data-ps-menu data-hb-nav className="hb-panel hb-menu fixed z-[300] p-1.5" style={{ top: rect.top, left: rect.left, width: Math.max(rect.width, 260) }}>
+          {hits.length === 0 && <p className="hb-mute px-3 py-2.5 text-sm">Tidak ada menu yang cocok.</p>}
           {hits.map((m) => (
-            <button key={m.href} type="button" onClick={() => go(m.href)} className={`hb-tone-${m.tone} flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold hover:bg-[var(--t-bg)]`}>
-              <span className="hb-chip flex h-7 w-7 items-center justify-center rounded-lg"><m.icon className="h-4 w-4" /></span>{m.label}
+            <button key={m.href} type="button" onClick={() => go(m.href)} className={`hb-tone-${m.tone} flex min-h-11 w-full items-center gap-2.5 rounded-[var(--hb-r-md)] px-3 text-left text-sm font-semibold hover:bg-[var(--hb-surface-2)]`}>
+              <m.icon className="hb-ico h-4 w-4 shrink-0" aria-hidden />
+              <span className="flex-1">{m.label}</span>
+              <span className="hb-mute text-[11px] font-medium">{m.group}</span>
             </button>
           ))}
         </div>,
@@ -96,25 +111,41 @@ export default function PanelShell({ role, children }: { role: "admin" | "user";
     else if (user.role !== role) router.replace(user.role === "admin" ? "/admin/dashboard" : "/user/dashboard");
   }, [ready, user, role, router, pathname]);
 
+  // Sheet menu mobile: tutup dengan Escape
+  useEffect(() => {
+    if (!sheet) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setSheetFor(null); };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [sheet]);
+
   if (!ready || !user || user.role !== role) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center">
+      <div className="flex min-h-[70vh] items-center justify-center" role="status">
         <div className="flex flex-col items-center gap-3">
-          <span className="flex h-12 w-12 animate-pulse items-center justify-center rounded-2xl bg-emerald-800 text-white"><Mountain className="h-6 w-6" /></span>
-          <p className="text-xs font-semibold text-slate-500">Menyiapkan panel</p>
+          <span className="animate-pulse"><Mark size="h-12 w-12" /></span>
+          <p className="hb-mute text-xs font-semibold">Menyiapkan panel</p>
         </div>
       </div>
     );
   }
 
   const menu = role === "admin" ? ADMIN_MENU : USER_MENU;
+  const groups = groupMenu(menu);
   const meta = pageMeta(pathname, role);
   const isActive = (h: string) => pathname === h || (!h.endsWith("/dashboard") && pathname.startsWith(h));
-  const dock = menu.filter((m) => DOCK[role].includes(m.href));
-  const pending = role === "admin" ? (alert.data?.pending_bookings ?? 0) + (alert.data?.pending_proofs ?? 0) : (alert.data?.total_pending ?? 0);
-  const bellHref = role === "admin" ? "/admin/booking" : "/user/booking";
-  const initial = user.name.trim().charAt(0).toUpperCase();
+  const current = menu.find((m) => isActive(m.href));
+  const dock = DOCK[role].map((h) => menu.find((m) => m.href === h)).filter((m): m is MenuItem => !!m);
+  const pendingBookings = alert.data?.pending_bookings ?? 0;
+  const pendingProofs = alert.data?.pending_proofs ?? 0;
+  const pending = role === "admin" ? pendingBookings + pendingProofs : (alert.data?.total_pending ?? 0);
+  const bellHref = role === "admin" ? (pendingBookings === 0 && pendingProofs > 0 ? "/admin/bukti" : "/admin/booking") : "/user/booking";
+  const bellLabel = role === "admin" ? `${pending} booking dan bukti menunggu tindakan` : `${pending} booking menunggu persetujuan`;
   const seg = pathname.split("/").filter(Boolean)[1] ?? "dashboard";
+  const roleName = role === "admin" ? "Panel Administrator" : "Panel Pendaki";
+
+  /** Jumlah antrean per menu (hanya admin: itulah tugas yang perlu dikerjakan). */
+  const countFor = (href: string) => role !== "admin" ? 0 : href === "/admin/booking" ? pendingBookings : href === "/admin/bukti" ? pendingProofs : 0;
 
   async function out() { await logout(); router.replace("/login"); }
 
@@ -122,102 +153,124 @@ export default function PanelShell({ role, children }: { role: "admin" | "user";
     <ShellCtx.Provider value>
       <div className="hb-panel min-h-screen">
         <div className="mx-auto flex max-w-[1680px] gap-5 p-3 sm:p-4 lg:p-5">
-          {/* Sidebar desktop: tetap di tempat saat halaman digulir */}
-          <aside className="hb-side sticky top-5 hidden h-[calc(100dvh-2.5rem)] w-72 shrink-0 flex-col rounded-[28px] lg:flex">
-            <Link href={`/${role}/dashboard`} className="flex items-center gap-3 border-b border-[var(--p-card-b)] px-5 py-5" aria-label="HikerBest dashboard">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-900/25"><Mountain className="h-6 w-6" /></span>
+          {/* Sidebar desktop: menu berkelompok, tetap di tempat saat halaman digulir */}
+          <aside className="hb-side sticky top-5 hidden h-[calc(100dvh-2.5rem)] w-64 shrink-0 flex-col rounded-[var(--hb-r-lg)] lg:flex">
+            <Link href={`/${role}/dashboard`} className="flex items-center gap-3 border-b border-[var(--hb-line)] px-4 py-4" aria-label="HikerBest, ke dashboard">
+              <Mark />
               <span className="leading-tight">
-                <span className="block text-xl font-extrabold tracking-tight">Hiker<span className="text-[var(--hb-accent)]">Best</span></span>
-                <span className="hb-mute block text-xs font-semibold">{role === "admin" ? "Panel Administrator" : "Panel Pendaki"}</span>
+                <span className="block text-lg font-extrabold tracking-tight">Hiker<span className="text-[var(--hb-forest)]">Best</span></span>
+                <span className="hb-mute block text-xs font-semibold">{roleName}</span>
               </span>
             </Link>
-            <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Menu panel">
-              {menu.map((m) => (
-                <Link key={m.href} href={m.href} data-active={isActive(m.href) ? "1" : "0"} className={`hb-side-link hb-tone-${m.tone}`}>
-                  <span className="hb-chip flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"><m.icon className="h-[18px] w-[18px]" /></span>
-                  {m.label}
-                </Link>
+            <nav data-hb-nav className="flex-1 overflow-y-auto px-3 pb-4" aria-label="Menu panel">
+              {groups.map((g) => (
+                <div key={g.group} role="group" aria-labelledby={`grp-${g.group}`}>
+                  <p id={`grp-${g.group}`} className="hb-group-label">{g.group}</p>
+                  {g.items.map((m) => (
+                    <Link key={m.href} href={m.href} data-active={isActive(m.href) ? "1" : "0"} aria-current={isActive(m.href) ? "page" : undefined} className={`hb-side-link hb-tone-${m.tone}`}>
+                      <m.icon className="hb-ico h-[18px] w-[18px] shrink-0" aria-hidden />
+                      <span className="min-w-0 truncate">{m.label}</span>
+                      <Count n={countFor(m.href)} label="menunggu" />
+                    </Link>
+                  ))}
+                </div>
               ))}
             </nav>
-            <div className="space-y-2 border-t border-[var(--p-card-b)] p-3">
-              <Link href="/" className="hb-side-link hb-tone-sky !py-2 text-xs"><span className="hb-chip flex h-7 w-7 items-center justify-center rounded-lg"><ExternalLink className="h-3.5 w-3.5" /></span>Situs publik</Link>
-              <div className="hb-glass-soft flex items-center gap-3 rounded-2xl p-2.5">
-                {user.photo_url
-                  ? <img src={user.photo_url} alt="" className="h-10 w-10 rounded-full object-cover" />
-                  : <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-sm font-black text-white">{initial}</span>}
-                <span className="min-w-0 flex-1 leading-tight">
-                  <span className="block truncate text-sm font-extrabold">{user.name}</span>
-                  <span className="hb-mute block truncate text-[11px]">{user.email}</span>
-                </span>
-                <button type="button" onClick={out} aria-label="Keluar" className="flex h-9 w-9 items-center justify-center rounded-xl text-rose-500 transition hover:bg-rose-500/10"><LogOut className="h-[18px] w-[18px]" /></button>
-              </div>
+            <div className="space-y-2 border-t border-[var(--hb-line)] p-3">
+              <Link href="/" className="hb-side-link text-xs"><ExternalLink className="h-4 w-4 shrink-0" aria-hidden />Buka situs publik</Link>
+              <AccountMenu user={user} role={role} onLogout={out} />
             </div>
           </aside>
 
           <div className="min-w-0 flex-1 pb-28 lg:pb-6">
-            {/* Navbar panel: liquid glass, menempel di atas dan tidak bergerak saat halaman digulir */}
-            <header className="hb-bar hb-liquid hb-liquid-warp hb-nav sticky top-3 z-40 mb-4 flex h-14 items-center justify-between gap-2 rounded-full pl-3 pr-2 shadow-xl shadow-emerald-900/10 sm:h-16 sm:pl-4">
-              <Link href={`/${role}/dashboard`} className="flex min-w-0 items-center gap-2" aria-label="HikerBest dashboard">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white lg:hidden"><Mountain className="h-5 w-5" /></span>
-                <span className="hb-mute hidden truncate text-sm font-extrabold sm:inline">{role === "admin" ? "Panel Administrator" : "Panel Pendaki"}</span>
+            {/* Topbar: kaca cair, menempel di atas. Mobile hanya logo, lonceng, tema; jam pindah ke menu. */}
+            <header className="hb-bar hb-liquid hb-liquid-warp hb-nav sticky top-3 z-40 mb-4 flex h-14 items-center justify-between gap-2 rounded-full pl-2 pr-2 sm:h-16 sm:pl-3">
+              <Link href={`/${role}/dashboard`} className="flex min-w-0 items-center gap-2 lg:hidden" aria-label="HikerBest, ke dashboard">
+                <Mark size="h-10 w-10" />
+                <span className="min-w-0 leading-tight">
+                  <span className="block truncate text-sm font-extrabold">Hiker<span className="text-[var(--hb-forest)]">Best</span></span>
+                  <span className="hb-mute block truncate text-[11px] font-semibold">{roleName}</span>
+                </span>
               </Link>
+              <PanelSearch menu={menu} />
               <div className="flex items-center gap-2">
-                <PanelSearch menu={menu} />
-                <Link href={bellHref} aria-label={`Notifikasi, ${pending} menunggu`} className="hb-glass-chip relative flex h-10 w-10 items-center justify-center">
-                  <Bell className="h-[18px] w-[18px]" />
-                  {pending > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold text-white">{pending > 99 ? "99+" : pending}</span>}
+                <Link href={bellHref} aria-label={pending > 0 ? bellLabel : "Tidak ada yang menunggu"} className="hb-bar-chip relative h-11 w-11 shrink-0 justify-center">
+                  <Bell className="h-[18px] w-[18px]" aria-hidden />
+                  {pending > 0 && <span className="hb-count absolute -right-1 -top-1">{pending > 99 ? "99+" : pending}</span>}
                 </Link>
-                <LiveClock />
+                <LiveClock className="hidden md:inline-flex" />
                 <ThemeSwitcher dir="down" />
               </div>
             </header>
 
-            {/* Banner: gambar + judul halaman */}
-            <section className={`hb-hero relative overflow-hidden rounded-[28px] ${meta.big ? "min-h-[220px] sm:min-h-[280px]" : "min-h-[150px] sm:min-h-[180px]"}`} style={{ backgroundImage: `url(${heroImage(seg)})` }}>
-              <div className="hb-hero-shade absolute inset-0" />
-              <div className={`relative flex h-full flex-col justify-end p-4 sm:p-6 ${meta.big ? "min-h-[220px] sm:min-h-[280px]" : "min-h-[150px] sm:min-h-[180px]"}`}>
-                <h1 className={`font-black tracking-tight text-white drop-shadow ${meta.big ? "text-3xl sm:text-5xl" : "text-2xl sm:text-4xl"}`}>{meta.title}</h1>
-                <p className="mt-1.5 max-w-2xl text-sm font-medium text-white/85 sm:text-base">{meta.sub}</p>
-              </div>
-            </section>
+            {/* Banner: satu-satunya sumber judul halaman */}
+            {meta.big ? (
+              <section className="hb-hero relative overflow-hidden rounded-[var(--hb-r-lg)]">
+                <div data-parallax="0.1" aria-hidden className="absolute inset-x-0 -inset-y-[8%] bg-cover bg-center" style={{ backgroundImage: `url(${heroImage(seg)})` }} />
+                <div className="hb-hero-shade absolute inset-0" />
+                <div className="relative flex min-h-[200px] flex-col justify-end p-5 sm:min-h-[240px] sm:p-7">
+                  <p className="font-[family-name:var(--font-hb-mono)] text-xs font-semibold text-white/80">{roleName}</p>
+                  <h1 key={pathname} className="mt-1 text-3xl font-extrabold tracking-tight text-white sm:text-5xl"><SplitWords text={meta.title} /></h1>
+                  <p className="mt-1.5 max-w-2xl text-sm font-medium text-white/85 sm:text-base">{meta.sub}</p>
+                </div>
+              </section>
+            ) : (
+              <section className="hb-banner hb-contour overflow-hidden px-5 py-5 sm:px-7 sm:py-6">
+                {current && <p className="hb-eyebrow">{current.group}</p>}
+                <h1 key={pathname} className="mt-1 text-2xl font-extrabold tracking-tight sm:text-4xl"><SplitWords text={meta.title} /></h1>
+                <p className="hb-mute mt-1 max-w-2xl text-sm font-medium sm:text-base">{meta.sub}</p>
+              </section>
+            )}
 
-            <main className="mt-4">{children}</main>
+            <main id="konten" className="mt-4">{children}</main>
           </div>
         </div>
 
-        {/* Dock mobile */}
-        <nav aria-label="Navigasi panel" className="fixed inset-x-3 z-50 lg:hidden" style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-          <div className="hb-liquid hb-nav grid grid-cols-5 rounded-[26px] p-1.5 shadow-2xl shadow-emerald-950/20">
+        {/* Dock mobile: 4 tujuan utama + Menu */}
+        <nav data-hb-nav aria-label="Navigasi panel" className="fixed inset-x-3 z-50 lg:hidden" style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+          <div className="hb-liquid hb-nav grid grid-cols-5 rounded-[22px] p-1.5">
             {dock.map((m) => (
-              <Link key={m.href} href={m.href} className={`hb-tone-${m.tone} relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[10px] font-bold ${isActive(m.href) ? "text-[var(--p-ink)]" : "hb-mute"}`}>
-                {isActive(m.href) && <motion.span layoutId="hb-panel-dock" className="absolute inset-0 rounded-[20px] bg-[var(--t-bg)] ring-1 ring-[var(--t)]/30" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
-                <m.icon className="hb-ico relative h-5 w-5" /><span className="relative">{m.label}</span>
+              <Link key={m.href} href={m.href} aria-current={isActive(m.href) ? "page" : undefined} className={`hb-tone-${m.tone} relative flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-[16px] text-[11px] font-bold ${isActive(m.href) ? "text-[var(--hb-ink)]" : "hb-mute"}`}>
+                {isActive(m.href) && <motion.span layoutId="hb-panel-dock" className="absolute inset-0 rounded-[16px] border-b-2 border-[var(--hb-trail)] bg-[var(--hb-surface)]" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
+                <span className="relative"><m.icon className="hb-ico h-5 w-5" aria-hidden />{countFor(m.href) > 0 && <span className="absolute -right-2 -top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--hb-surface)] bg-[var(--hb-trail)]" aria-hidden />}</span>
+                <span className="relative max-w-full truncate px-0.5">{m.short ?? m.label}</span>
               </Link>
             ))}
-            <button type="button" onClick={() => setSheetFor(pathname)} className="hb-mute flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[10px] font-bold">
-              <LayoutGrid className="h-5 w-5" />Menu
+            <button type="button" onClick={() => setSheetFor(pathname)} aria-haspopup="dialog" aria-expanded={sheet} className="hb-mute flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-[16px] text-[11px] font-bold">
+              <LayoutGrid className="h-5 w-5" aria-hidden />Menu
             </button>
           </div>
         </nav>
 
+        {/* Sheet menu mobile: daftar satu kolom berkelompok, sama dengan sidebar */}
         <AnimatePresence>
           {sheet && (
             <>
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSheetFor(null)} className="fixed inset-0 z-[80] bg-emerald-950/50 backdrop-blur-sm lg:hidden" />
-              <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 320, damping: 34 }}
-                className="hb-liquid hb-nav fixed inset-x-2 z-[90] max-h-[80dvh] overflow-y-auto rounded-[28px] p-4 pb-5 shadow-2xl lg:hidden" style={{ bottom: "max(0.5rem, env(safe-area-inset-bottom))" }}>
-                <div className="mb-3 flex items-center justify-between">
-                  <div className="min-w-0 leading-tight"><p className="truncate text-sm font-extrabold">{user.name}</p><p className="hb-mute truncate text-[11px]">{role === "admin" ? "Administrator" : "Pendaki"}</p></div>
-                  <button type="button" onClick={() => setSheetFor(null)} aria-label="Tutup" className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900/10"><X className="h-5 w-5" /></button>
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSheetFor(null)} className="fixed inset-0 z-[80] bg-[rgb(12_24_18/0.5)] lg:hidden" />
+              <motion.div data-lenis-prevent data-hb-nav role="dialog" aria-modal="true" aria-label="Menu panel" initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 320, damping: 34 }}
+                className="hb-panel fixed inset-x-2 z-[90] flex max-h-[85dvh] flex-col overflow-hidden rounded-[var(--hb-r-lg)] border border-[var(--hb-line)] bg-[var(--hb-surface)] shadow-[var(--hb-shadow-2)] lg:hidden" style={{ bottom: "max(0.5rem, env(safe-area-inset-bottom))" }}>
+                <div className="flex items-center justify-between gap-3 border-b border-[var(--hb-line)] px-4 py-3">
+                  <div className="min-w-0 leading-tight"><p className="truncate text-sm font-extrabold">{user.name}</p><p className="hb-mute truncate text-[11px]">{role === "admin" ? "Administrator" : "Pendaki"} &middot; {user.email}</p></div>
+                  <button type="button" autoFocus onClick={() => setSheetFor(null)} aria-label="Tutup menu" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--hb-surface-2)]"><X className="h-5 w-5" aria-hidden /></button>
                 </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {menu.map((m) => (
-                    <Link key={m.href} href={m.href} onClick={() => setSheetFor(null)} className={`hb-tone-${m.tone} flex min-h-[74px] flex-col items-center justify-center gap-1.5 rounded-2xl text-[11px] font-bold ${isActive(m.href) ? "bg-[var(--t-bg)] ring-1 ring-[var(--t)]/40" : "bg-white/40"}`}>
-                      <m.icon className="hb-ico h-5 w-5" />{m.label}
-                    </Link>
+                <nav aria-label="Semua menu" className="flex-1 overflow-y-auto px-2 pb-3">
+                  {groups.map((g) => (
+                    <div key={g.group}>
+                      <p className="hb-group-label">{g.group}</p>
+                      {g.items.map((m) => (
+                        <Link key={m.href} href={m.href} onClick={() => setSheetFor(null)} data-active={isActive(m.href) ? "1" : "0"} aria-current={isActive(m.href) ? "page" : undefined} className={`hb-side-link hb-tone-${m.tone} min-h-12`}>
+                          <m.icon className="hb-ico h-5 w-5 shrink-0" aria-hidden />
+                          <span className="min-w-0 truncate">{m.label}</span>
+                          <Count n={countFor(m.href)} label="menunggu" />
+                        </Link>
+                      ))}
+                    </div>
                   ))}
-                  <Link href="/" onClick={() => setSheetFor(null)} className="hb-tone-sky flex min-h-[74px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-white/40 text-[11px] font-bold"><Home className="hb-ico h-5 w-5" />Publik</Link>
-                  <button type="button" onClick={out} className="flex min-h-[74px] flex-col items-center justify-center gap-1.5 rounded-2xl bg-rose-500/10 text-[11px] font-bold text-rose-600"><LogOut className="h-5 w-5" />Keluar</button>
+                </nav>
+                <div className="flex flex-wrap items-center gap-2 border-t border-[var(--hb-line)] p-3">
+                  <LiveClock />
+                  <Link href="/" onClick={() => setSheetFor(null)} className="hb-btn hb-btn-ghost flex-1"><ExternalLink className="h-4 w-4" aria-hidden /> Situs publik</Link>
+                  <button type="button" onClick={out} className="hb-btn hb-btn-ghost flex-1 text-[var(--hb-danger)]"><LogOut className="h-4 w-4" aria-hidden /> Keluar</button>
                 </div>
               </motion.div>
             </>
