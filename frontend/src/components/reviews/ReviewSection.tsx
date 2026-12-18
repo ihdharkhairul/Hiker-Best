@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BadgeCheck, Camera, MessageSquarePlus, ShieldAlert, Trash2, X } from "lucide-react";
 import { api, errMsg, formatDate } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useConfirm, useToast } from "@/components/ui/Feedback";
 import Stars from "./Stars";
 import ReviewForm, { MOUNTAIN_CATEGORIES } from "./ReviewForm";
 
@@ -19,6 +20,7 @@ interface ReviewableRes { data: { booking_id: number; booking_code: string; hike
 
 export default function ReviewSection({ slug, mountainName }: { slug: string; mountainName: string }) {
   const { user, ready } = useAuth();
+  const confirm = useConfirm();
   const [list, setList] = useState<PublicReview[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [page, setPage] = useState(1);
@@ -64,7 +66,8 @@ export default function ReviewSection({ slug, mountainName }: { slug: string; mo
   useEffect(() => { void Promise.resolve().then(loadMine); }, [loadMine]);
 
   async function removeMine() {
-    if (!mineId || !confirm("Hapus ulasanmu untuk gunung ini?")) return;
+    if (!mineId) return;
+    if (!(await confirm({ title: "Hapus ulasanmu?", message: "Hapus ulasanmu untuk gunung ini? Tindakan ini tidak bisa dibatalkan.", danger: true }))) return;
     try { await api(`/reviews/${mineId}`, { method: "DELETE" }); setFlash("Ulasanmu dihapus."); await Promise.all([load(1, false), loadMine()]); } catch (e) { setFlash(errMsg(e)); }
   }
 

@@ -104,3 +104,9 @@ html[data-hb-theme="fullcolor"] .hb-appbar { background: rgb(255 255 255 / 0.7);
 
 /* Distorsi SVG pada navbar dimatikan: filter ini dihitung ulang tiap frame dan membuat video di belakangnya patah-patah */
 .hb-liquid-warp::before { filter: blur(14px) !important; }
+
+/* Kartu gunung "Mau Ngapain Hari Ini?": kilau kaca menyapu foto saat disorot */
+.hb-mt-shine { transform: translateX(0) skewX(-12deg); opacity: 0; pointer-events: none; }
+.hb-mt-card:hover .hb-mt-shine, .hb-mt-card:focus-visible .hb-mt-shine { animation: hbShine .9s cubic-bezier(.22,1,.36,1) forwards; }
+@keyframes hbShine { 0% { transform: translateX(0) skewX(-12deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(320%) skewX(-12deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hb-mt-card:hover .hb-mt-shine { animation: none; } }

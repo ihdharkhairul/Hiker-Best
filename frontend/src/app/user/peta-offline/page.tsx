@@ -23,7 +23,7 @@ export default function PetaOfflinePage() {
   }
 
   if (loading) return <Skeleton className="h-64" />;
-  if (error) return <Empty text={error} />;
+  if (error) return <Card><Empty kind="error" text={error} /></Card>;
   const list = (data?.data ?? []).filter((b) => ["approved", "ongoing", "completed"].includes(b.status));
 
   return (
@@ -36,7 +36,7 @@ export default function PetaOfflinePage() {
       </Card>
 
       {list.length === 0 ? (
-        <Card><Empty text="Belum ada booking yang disetujui." /><div className="mt-3 text-center"><Link href="/user/destinasi" className="btn rounded-full border-none bg-emerald-700 text-white">Pilih gunung</Link></div></Card>
+        <Card><Empty title="Belum ada peta untuk diunduh" text="Peta offline tersedia setelah booking-mu disetujui admin." icon={MapIcon} action={<Link href="/user/destinasi" className="hb-btn hb-btn-primary">Pilih gunung</Link>} /></Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {list.map((b) => {
@@ -45,17 +45,17 @@ export default function PetaOfflinePage() {
               <Card key={b.id} className="space-y-3">
                 <div className="flex items-center gap-3">
                   {b.mountain?.thumbnail_url ? <img src={b.mountain.thumbnail_url} alt="" className="h-16 w-16 rounded-2xl object-cover" /> : <span className="hb-chip hb-tone-sky flex h-16 w-16 items-center justify-center rounded-2xl"><MapIcon className="h-7 w-7" /></span>}
-                  <div className="min-w-0 flex-1"><p className="truncate text-base font-black">{b.mountain?.name}</p><p className="hb-mute text-xs">{formatDate(b.hike_date)} &middot; {b.booking_code}</p></div>
+                  <div className="min-w-0 flex-1"><p className="truncate text-base font-extrabold">{b.mountain?.name}</p><p className="hb-mute text-xs">{formatDate(b.hike_date)} &middot; <span className="hb-num">{b.booking_code}</span></p></div>
                   <StatusBadge status={b.status} />
                 </div>
                 {typeof m === "string" && <p className="rounded-2xl bg-rose-500/10 p-3 text-sm font-semibold text-rose-600">{m}</p>}
                 {m && typeof m !== "string" && (
                   <div className="space-y-2">
                     <p className="hb-mute text-sm">{m.note}</p>
-                    {m.available && m.url && <a href={m.url} target="_blank" rel="noopener noreferrer" download className="btn w-full rounded-full border-none bg-emerald-700 text-white hover:bg-emerald-600"><Download className="h-4 w-4" /> Unduh {m.filename}</a>}
+                    {m.available && m.url && <a href={m.url} target="_blank" rel="noopener noreferrer" download className="hb-btn hb-btn-primary w-full"><Download className="h-4 w-4" /> Unduh {m.filename}</a>}
                   </div>
                 )}
-                {!m && <button type="button" onClick={() => open(b.id)} disabled={busy === b.id} className="btn w-full rounded-full border-none bg-sky-600 text-white hover:bg-sky-500"><FileDown className="h-4 w-4" /> {busy === b.id ? "Memeriksa" : "Buka peta offline"}</button>}
+                {!m && <button type="button" onClick={() => open(b.id)} disabled={busy === b.id} className="hb-btn hb-btn-ghost w-full"><FileDown className="h-4 w-4" /> {busy === b.id ? "Memeriksa" : "Buka peta offline"}</button>}
               </Card>
             );
           })}

@@ -9,35 +9,21 @@ const subscribe = (cb: () => void) => {
 };
 const snapshot = () => Math.floor(Date.now() / 1000);
 
-const TIME = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false });
-const DATE = new Intl.DateTimeFormat("id-ID", { weekday: "short", day: "numeric", month: "short" });
+const TZ = "Asia/Jakarta";
+const TIME = new Intl.DateTimeFormat("id-ID", { timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+const DATE = new Intl.DateTimeFormat("id-ID", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" });
 
-/** Nama zona dari jam perangkat: WIB, WITA, WIT, selain itu GMT+x. */
-function zoneLabel(d: Date): string {
-  const off = -d.getTimezoneOffset();
-  if (off === 420) return "WIB";
-  if (off === 480) return "WITA";
-  if (off === 540) return "WIT";
-  const h = off / 60;
-  return `GMT${h >= 0 ? "+" : ""}${Number.isInteger(h) ? h : h.toFixed(1)}`;
-}
-
-/** Jam realtime mengikuti waktu setempat perangkat. Server merender placeholder agar tidak mismatch. */
-export default function LiveClock({ compact = false, className = "" }: { compact?: boolean; className?: string }) {
+/** Jam digital zona Asia/Jakarta (WIB), diperbarui tiap detik. Server merender placeholder agar tidak mismatch. */
+export default function LiveClock({ className = "" }: { className?: string }) {
   const sec = useSyncExternalStore(subscribe, snapshot, () => 0);
   const d = sec ? new Date(sec * 1000) : null;
-  const ss = d ? String(d.getSeconds()).padStart(2, "0") : "--";
 
   return (
-    <div className={`hb-glass-chip inline-flex items-center gap-2 px-3 py-2 text-sm font-bold ${className}`} aria-live="off" suppressHydrationWarning>
-      <Clock className="h-4 w-4 shrink-0 opacity-90" />
-      <span className="tabular-nums" suppressHydrationWarning>
-        {d ? TIME.format(d) : "--.--"}
-        <span className="ml-0.5 text-[11px] font-semibold opacity-70">:{ss}</span>
-      </span>
-      {!compact && <span className="hidden opacity-60 sm:inline">|</span>}
-      {!compact && <span className="hidden whitespace-nowrap sm:inline" suppressHydrationWarning>{d ? `${DATE.format(d)} ${zoneLabel(d)}` : "memuat"}</span>}
-      {compact && d && <span className="text-[10px] font-bold opacity-70">{zoneLabel(d)}</span>}
+    <div className={`hb-bar-chip h-10 shrink-0 gap-2 px-2.5 sm:gap-2.5 sm:px-3.5 ${className}`} role="timer" aria-label={d ? `${TIME.format(d)} WIB` : "Jam"} suppressHydrationWarning>
+      <Clock className="hb-mute h-[18px] w-[18px] shrink-0" aria-hidden />
+      <span className="hb-clock-time text-[13px] font-extrabold leading-none sm:text-[15px]" suppressHydrationWarning>{d ? TIME.format(d) : "--.--.--"}</span>
+      <span className="rounded-[var(--hb-r-sm)] bg-[var(--hb-forest)] px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-[var(--hb-surface)]">WIB</span>
+      <span className="hb-mute hidden border-l border-[var(--hb-line)] pl-2.5 text-xs font-bold leading-none xl:inline" suppressHydrationWarning>{d ? DATE.format(d) : ""}</span>
     </div>
   );
 }

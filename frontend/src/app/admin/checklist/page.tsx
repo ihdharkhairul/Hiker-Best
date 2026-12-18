@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import UnifiedSidebar from "@/components/UnifiedSidebar";
-import { MOCK_CHECKLISTS } from "@/lib/userMockData";
 import { Plus, Trash2 } from "lucide-react";
+import { Segmented } from "@/components/panel/ui";
+import { btnPrimary, inputCls } from "@/components/panel/form";
+import { MOCK_CHECKLISTS } from "@/lib/userMockData";
+
+const TYPES = [{ v: "tektok", l: "Tektok" }, { v: "camp", l: "Camp" }] as { v: "tektok" | "camp"; l: string }[];
 
 export default function AdminChecklistPage() {
   const [type, setType] = useState<"tektok" | "camp">("tektok");
@@ -25,35 +28,30 @@ export default function AdminChecklistPage() {
   }
 
   return (
-    <UnifiedSidebar role="admin">
-      <div className="space-y-6">
-        <div className="liquid-glass rounded-3xl p-6 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-black text-slate-900">Kelola Master Checklist</h1>
-          <div className="join">
-            <button onClick={() => setType("tektok")} className={`btn btn-sm join-item ${type === "tektok" ? "bg-emerald-600 text-white" : ""}`}>Tektok</button>
-            <button onClick={() => setType("camp")} className={`btn btn-sm join-item ${type === "camp" ? "bg-emerald-600 text-white" : ""}`}>Camp</button>
-          </div>
-        </div>
-
-        <form onSubmit={addItem} className="rounded-3xl bg-white border border-slate-200 p-5 flex gap-3">
-          <input value={newItem} onChange={(e) => setNewItem(e.target.value)} placeholder={`Tambah item checklist ${type}...`} className="input input-bordered input-sm rounded-xl bg-white flex-1" required />
-          <button className="btn btn-sm rounded-xl bg-emerald-600 text-white border-none"><Plus className="h-4 w-4" /> Tambah</button>
+    <div className="space-y-4">
+      <section className="hb-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
+        <Segmented label="Jenis pendakian" options={TYPES} value={type} onChange={setType} />
+        <form onSubmit={addItem} className="flex flex-1 gap-2">
+          <input value={newItem} onChange={(e) => setNewItem(e.target.value)} placeholder={`Item checklist ${type} baru`} aria-label={`Item checklist ${type} baru`} className={inputCls} required />
+          <button className={btnPrimary}><Plus className="h-4 w-4" aria-hidden /> Tambah</button>
         </form>
+      </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {data[type].map((g, gIdx) => (
-            <div key={g.group} className="rounded-3xl bg-white border border-slate-200 p-5 space-y-2.5">
-              <h3 className="font-extrabold text-slate-900">{g.group}</h3>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {data[type].map((g, gIdx) => (
+          <section key={g.group} className="hb-card p-5">
+            <h3 className="mb-2 font-extrabold">{g.group} <span className="hb-mute hb-num text-xs font-semibold">{g.items.length}</span></h3>
+            <ul className="divide-y divide-[var(--hb-line)]">
               {g.items.map((item) => (
-                <div key={item} className="flex items-center justify-between text-sm rounded-xl bg-slate-50 px-3 py-2">
+                <li key={item} className="flex min-h-11 items-center justify-between gap-2 text-sm">
                   <span>{item}</span>
-                  <button onClick={() => removeItem(gIdx, item)} className="text-rose-500 hover:text-rose-700"><Trash2 className="h-3.5 w-3.5" /></button>
-                </div>
+                  <button type="button" onClick={() => removeItem(gIdx, item)} aria-label={`Hapus ${item}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--hb-r-md)] text-[var(--hb-danger)] hover:bg-[var(--hb-surface-2)]"><Trash2 className="h-4 w-4" aria-hidden /></button>
+                </li>
               ))}
-            </div>
-          ))}
-        </div>
+            </ul>
+          </section>
+        ))}
       </div>
-    </UnifiedSidebar>
+    </div>
   );
 }

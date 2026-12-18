@@ -44,7 +44,7 @@ function Review({ b, onClose, act }: { b: Booking; onClose: () => void; act: (ki
       {(d.status === "pending") && <Field label="Alasan penolakan (opsional)" className="mt-3"><textarea className={areaCls} value={note} onChange={(e) => setNote(e.target.value)} /></Field>}
       <div className="mt-4 flex flex-wrap justify-end gap-2">
         <button type="button" onClick={onClose} className={btnGhost}>Tutup</button>
-        {d.status === "pending" && <><button type="button" disabled={busy} onClick={() => run("reject")} className="btn rounded-xl border-none bg-rose-600 text-white"><X className="h-4 w-4" /> Tolak</button><button type="button" disabled={busy} onClick={() => run("approve")} className={btnPrimary}><Check className="h-4 w-4" /> Setujui</button></>}
+        {d.status === "pending" && <><button type="button" disabled={busy} onClick={() => run("reject")} className={`${btnGhost} text-[var(--hb-danger)]`}><X className="h-4 w-4" aria-hidden /> Tolak</button><button type="button" disabled={busy} onClick={() => run("approve")} className={btnPrimary}><Check className="h-4 w-4" /> Setujui</button></>}
         {(d.status === "approved" || d.status === "ongoing") && <button type="button" disabled={busy} onClick={() => run("complete")} className={btnPrimary}><CheckCheck className="h-4 w-4" /> Tandai selesai</button>}
       </div>
     </Modal>
@@ -66,17 +66,18 @@ export default function AdminBookingsPage() {
 
   return (
     <div className="space-y-4">
-      <Card title="Kelola Booking" sub={`${info.total} pemesanan. Buka tinjauan untuk melihat empat langkah booking sebelum menyetujui.`}>
+      <section className="hb-card flex flex-wrap items-center justify-between gap-3 p-4">
+        <p className="hb-mute text-sm"><span className="hb-num font-bold text-[var(--hb-ink)]">{info.total}</span> pemesanan. Buka tinjauan untuk melihat empat langkah booking sebelum menyetujui.</p>
         <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="Filter status" className={`${inputCls} sm:w-56`}><option value="">Semua status</option>{STATUS.map((s) => <option key={s}>{s}</option>)}</select>
-        {msg && <p role="alert" className="mt-3 rounded-xl bg-rose-500/10 p-3 text-sm font-semibold text-rose-600">{msg}</p>}
-      </Card>
-      {loading ? <Skeleton className="h-64" /> : error ? <Empty text={error} /> : (
+              </section>
+      {msg && <p role="alert" className="hb-tone-rose hb-chip rounded-[var(--hb-r-md)] p-3 text-sm font-semibold">{msg}</p>}
+      {loading ? <Skeleton className="h-64" /> : error ? <Card><Empty kind="error" text={error} action={<button type="button" onClick={reload} className="hb-btn hb-btn-ghost">Coba lagi</button>} /></Card> : (
         <div className="hb-card overflow-x-auto p-0"><table className="w-full min-w-[760px] text-left text-sm">
-          <thead><tr className="hb-mute border-b border-[var(--p-card-b)] text-[11px] uppercase tracking-wide">{["Kode", "Pendaki", "Gunung", "Tanggal", "Total", "Status", "Aksi"].map((h) => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}</tr></thead>
+          <thead><tr className="hb-mute border-b border-[var(--hb-line)] text-xs">{["Kode", "Pendaki", "Gunung", "Tanggal", "Total", "Status", "Aksi"].map((h) => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}</tr></thead>
           <tbody className="divide-y divide-[var(--p-card-b)]">{(data?.data ?? []).map((b) => (
-            <tr key={b.id}><td className="px-4 py-3 font-mono text-xs">{b.booking_code}</td><td className="px-4 py-3 font-semibold">{b.user?.name ?? b.full_name}</td><td className="px-4 py-3">{b.mountain?.name}</td><td className="px-4 py-3">{formatDate(b.hike_date)}</td><td className="px-4 py-3">{rupiah(b.total_price)}</td><td className="px-4 py-3"><StatusBadge status={b.status} /></td>
-              <td className="px-4 py-3"><button type="button" onClick={() => setOpen(b)} aria-label={`Tinjau ${b.booking_code}`} className="hb-chip hb-tone-sky flex h-9 w-9 items-center justify-center rounded-xl"><Eye className="h-4 w-4" /></button></td></tr>))}
-            {!data?.data.length && <tr><td colSpan={7} className="hb-mute px-4 py-10 text-center">Belum ada booking.</td></tr>}</tbody></table></div>
+            <tr key={b.id}><td className="hb-num px-4 py-3 text-xs">{b.booking_code}</td><td className="px-4 py-3 font-semibold">{b.user?.name ?? b.full_name}</td><td className="px-4 py-3">{b.mountain?.name}</td><td className="px-4 py-3">{formatDate(b.hike_date)}</td><td className="px-4 py-3">{rupiah(b.total_price)}</td><td className="px-4 py-3"><StatusBadge status={b.status} /></td>
+              <td className="px-4 py-3"><button type="button" onClick={() => setOpen(b)} aria-label={`Tinjau ${b.booking_code}`} className="flex h-11 w-11 items-center justify-center rounded-[var(--hb-r-md)] border border-[var(--hb-line)] hover:bg-[var(--hb-surface-2)]"><Eye className="h-4 w-4" aria-hidden /></button></td></tr>))}
+            {!data?.data.length && <tr><td colSpan={7} className="hb-mute px-4 py-10 text-center">{status ? "Tidak ada booking dengan status ini." : "Belum ada booking."}</td></tr>}</tbody></table></div>
       )}
       <Pager page={info.page} last={info.last} onPage={setPage} />
       {open && <Review b={open} onClose={() => setOpen(null)} act={act} />}

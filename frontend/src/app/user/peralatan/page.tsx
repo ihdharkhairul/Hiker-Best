@@ -1,36 +1,33 @@
 "use client";
 
 import { useState } from "react";
-import UnifiedSidebar from "@/components/UnifiedSidebar";
+import { Backpack } from "lucide-react";
+import { Card, Empty, Segmented } from "@/components/panel/ui";
 import { MOCK_EQUIPMENT } from "@/lib/userMockData";
 
+const CATS = ["Semua", "Wajib", "Pakaian", "Logistik", "Obat-obatan", "Darurat"] as const;
+
 export default function UserEquipmentPage() {
-  const [cat, setCat] = useState("Semua");
-  const cats = ["Semua", "Wajib", "Pakaian", "Logistik", "Obat-obatan", "Darurat"];
+  const [cat, setCat] = useState<(typeof CATS)[number]>("Semua");
   const list = cat === "Semua" ? MOCK_EQUIPMENT : MOCK_EQUIPMENT.filter((e) => e.category === cat);
 
   return (
-    <UnifiedSidebar role="user">
-      <div className="space-y-6">
-        <div className="liquid-glass rounded-3xl p-6">
-          <h1 className="text-2xl font-black text-slate-900">Referensi Peralatan Mendaki</h1>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {cats.map((c) => <button key={c} onClick={() => setCat(c)} className={`btn btn-sm rounded-full ${cat === c ? "bg-emerald-600 text-white border-none" : "bg-white"}`}>{c}</button>)}
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="space-y-4">
+      <Segmented label="Kategori peralatan" options={CATS} value={cat} onChange={setCat} />
+      {list.length === 0 ? <Card><Empty text={`Belum ada peralatan di kategori ${cat}.`} icon={Backpack} /></Card> : (
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {list.map((e) => (
-            <div key={e.id} className="rounded-3xl bg-white border border-slate-200 p-5 flex justify-between items-start">
+            <li key={e.id} className="hb-card flex items-start justify-between gap-3 p-5">
               <div>
-                <span className="badge badge-soft badge-success text-xs font-bold mb-1">{e.category}</span>
-                <h3 className="font-extrabold text-slate-900">{e.name}</h3>
-                <p className="text-xs text-slate-500 mt-1">{e.desc}</p>
+                <span className="hb-mute text-xs font-bold">{e.category}</span>
+                <h3 className="font-extrabold">{e.name}</h3>
+                <p className="hb-mute mt-1 text-sm">{e.desc}</p>
               </div>
-              {e.essential && <span className="badge badge-warning badge-outline text-xs">Wajib</span>}
-            </div>
+              {e.essential && <span className="hb-tone-amber hb-chip shrink-0 rounded-[var(--hb-r-sm)] px-2 py-0.5 text-[11px] font-bold">Wajib</span>}
+            </li>
           ))}
-        </div>
-      </div>
-    </UnifiedSidebar>
+        </ul>
+      )}
+    </div>
   );
 }

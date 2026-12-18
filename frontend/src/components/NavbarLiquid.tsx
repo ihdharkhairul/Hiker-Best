@@ -70,6 +70,23 @@ export default function NavbarLiquid() {
       {/* Penyangga setinggi navbar: navbar fixed tidak ikut bergeser atau mengecil saat digulir */}
       <div aria-hidden className="hidden h-[76px] lg:block" />
 
+      {/* Mobile: bar atas kaca cair, tombol tema dan masuk selalu terlihat */}
+      <header className="fixed inset-x-0 top-0 z-50 px-3 lg:hidden" style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}>
+        <div className="hb-liquid hb-nav flex h-14 items-center justify-between rounded-full pl-3 pr-2 shadow-xl shadow-emerald-900/10">
+          <Link href="/" className="flex min-w-0 items-center gap-2" aria-label="HikerBest beranda">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-800 text-white"><Mountain className="h-[18px] w-[18px]" /></span>
+            <span className="hb-ink-strong truncate text-base font-extrabold tracking-tight">Hiker<span className="text-emerald-700">Best</span></span>
+          </Link>
+          <div className="flex items-center gap-1.5">
+            <ThemeSwitcher dir="down" />
+            {ready && user
+              ? <Link href={dash} aria-label="Dashboard" className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-800 text-white"><LayoutDashboard className="h-[18px] w-[18px]" /></Link>
+              : <Link href="/login" className="flex h-10 items-center gap-1.5 rounded-full bg-emerald-800 px-4 text-sm font-bold text-white"><LogIn className="h-4 w-4" /> Masuk</Link>}
+          </div>
+        </div>
+      </header>
+      <div aria-hidden className="h-[68px] lg:hidden" />
+
       {/* Mobile: dock kaca cair melayang di bawah */}
       <nav aria-label="Navigasi utama" className="fixed inset-x-3 z-50 lg:hidden" style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
         <div className="hb-liquid hb-nav grid grid-cols-5 rounded-[26px] p-1.5 shadow-2xl shadow-emerald-950/20">

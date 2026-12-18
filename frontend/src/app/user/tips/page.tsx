@@ -1,26 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import UnifiedSidebar from "@/components/UnifiedSidebar";
+import { ArrowRight } from "lucide-react";
 import { MOCK_TIPS } from "@/lib/mockData";
 
 export default function UserTipsPage() {
   return (
-    <UnifiedSidebar role="user">
-      <div className="space-y-6">
-        <div className="liquid-glass rounded-3xl p-6">
-          <h1 className="text-2xl font-black text-slate-900">Tips & Panduan Mendaki</h1>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {MOCK_TIPS.map((t) => (
-            <Link key={t.id} href={`/tips/${t.slug}`} className="rounded-3xl bg-white border border-slate-200 p-5 hover:shadow-md transition-shadow">
-              <span className="badge badge-soft badge-warning text-xs font-bold mb-2">{t.category}</span>
-              <h3 className="font-extrabold text-slate-900">{t.title}</h3>
-              <p className="text-sm text-slate-600 mt-1">{t.excerpt}</p>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </UnifiedSidebar>
+    <div data-stagger className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      {MOCK_TIPS.map((t) => (
+        <Link key={t.id} href={`/tips/${t.slug}`} className="hb-card group flex flex-col p-5 transition-shadow hover:shadow-[var(--hb-shadow-2)]">
+          <span className="hb-mute text-xs font-bold">{t.category}</span>
+          <h3 className="mt-1 font-extrabold group-hover:text-[var(--hb-forest)]">{t.title}</h3>
+          <p className="hb-mute mt-1 flex-1 text-sm">{t.excerpt}</p>
+          <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[var(--hb-forest)]">Baca panduan <ArrowRight className="h-3.5 w-3.5" aria-hidden /></span>
+        </Link>
+      ))}
+    </div>
   );
 }
