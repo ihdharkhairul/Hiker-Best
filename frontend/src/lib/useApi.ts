@@ -7,11 +7,13 @@ const cache = new Map<string, { t: number; v: unknown }>();
 const inflight = new Map<string, Promise<unknown>>();
 const TTL = 15_000;
 
-/** GET ke API dengan cache singkat (15 dtk) dan permintaan ganda digabung. reload() memaksa ambil ulang. */
+/**
+ * GET ke API dengan cache: data lama langsung tampil saat halaman dibuka ulang (tanpa skeleton),
+ * lalu diperbarui di latar belakang bila sudah lewat 15 detik. Permintaan ganda digabung.
+ * reload() memaksa ambil ulang.
+ */
 export function useApi<T>(path: string | null) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<string | null>(null);
+  const [st, setSt] = useState<{ path: string | null; data: T | null; error: string | null }>({ path: null, data: null, error: null });
   const [nonce, setNonce] = useState(0);
 
   useEffect(() => {
@@ -25,11 +27,15 @@ export function useApi<T>(path: string | null) {
       inflight.set(path, job);
     }
     job
-      .then((v) => { if (alive) { setData(v as T); setError(null); setDone(path); } })
-      .catch((e) => { if (alive) { setError(errMsg(e)); setDone(path); } });
+      .then((v) => { if (alive) setSt({ path, data: v as T, error: null }); })
+      .catch((e) => { if (alive) setSt({ path, data: null, error: errMsg(e) }); });
     return () => { alive = false; };
   }, [path, nonce]);
 
   const reload = useCallback(() => { if (path) cache.delete(path); setNonce((n) => n + 1); }, [path]);
-  return { data, error, loading: !!path && done !== path, reload };
+
+  const cached = path ? (cache.get(path)?.v as T | undefined) : undefined;
+  const cur = path && st.path === path ? st : null;
+  const data = cur ? cur.data : (cached ?? null);
+  return { data, error: cur?.error ?? null, loading: !!path && !cur && cached === undefined, reload };
 }

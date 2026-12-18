@@ -2,40 +2,42 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import UnifiedSidebar from "@/components/UnifiedSidebar";
+import { Award, ExternalLink, Trash2 } from "lucide-react";
+import { Card, Empty } from "@/components/panel/ui";
+import { useConfirm } from "@/components/ui/Feedback";
 import { MOCK_CERTIFICATES } from "@/lib/mockData";
-import { Award, Trash2 } from "lucide-react";
 
 export default function AdminSertifikatPage() {
   const [certs, setCerts] = useState(MOCK_CERTIFICATES);
+  const confirm = useConfirm();
+
+  async function remove(no: string) {
+    if (!(await confirm({ title: "Hapus sertifikat?", message: `Sertifikat ${no} akan dihapus dari daftar.`, danger: true }))) return;
+    setCerts((list) => list.filter((x) => x.cert_number !== no));
+  }
+
+  if (certs.length === 0) return <Card><Empty text="Belum ada sertifikat terbit. Sertifikat muncul setelah bukti pendakian disetujui." icon={Award} action={<Link href="/admin/bukti" className="hb-btn hb-btn-ghost">Buka verifikasi bukti</Link>} /></Card>;
 
   return (
-    <UnifiedSidebar role="admin">
-      <div className="space-y-6">
-        <div className="liquid-glass rounded-3xl p-6 flex items-center justify-between">
-          <h1 className="text-2xl font-black text-slate-900">Kelola Sertifikat Digital</h1>
-          <Award className="h-7 w-7 text-emerald-600" />
-        </div>
-        <div className="rounded-3xl bg-white border border-slate-200 p-5 overflow-x-auto">
-          <table className="table">
-            <thead><tr><th>No. Sertifikat</th><th>Pendaki</th><th>Gunung</th><th>Tanggal</th><th>Aksi</th></tr></thead>
-            <tbody>
-              {certs.map((c) => (
-                <tr key={c.cert_number}>
-                  <td className="font-mono font-bold text-emerald-700">{c.cert_number}</td>
-                  <td>{c.full_name}</td>
-                  <td>{c.mountain_name}</td>
-                  <td>{c.hike_date}</td>
-                  <td className="flex gap-2">
-                    <Link href={`/sertifikat/verifikasi/${c.cert_number}`} className="btn btn-xs rounded-lg">Verifikasi</Link>
-                    <button onClick={() => setCerts(certs.filter((x) => x.cert_number !== c.cert_number))} className="btn btn-xs btn-ghost text-rose-600"><Trash2 className="h-3.5 w-3.5" /></button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </UnifiedSidebar>
+    <div className="hb-card overflow-x-auto p-0">
+      <table className="w-full min-w-[680px] text-left text-sm">
+        <caption className="sr-only">Daftar sertifikat digital</caption>
+        <thead><tr className="hb-mute border-b border-[var(--hb-line)] text-xs"><th className="px-4 py-3 font-bold">No. sertifikat</th><th className="px-4 py-3 font-bold">Pendaki</th><th className="px-4 py-3 font-bold">Gunung</th><th className="px-4 py-3 font-bold">Tanggal</th><th className="px-4 py-3 text-right font-bold">Aksi</th></tr></thead>
+        <tbody className="divide-y divide-[var(--hb-line)]">
+          {certs.map((c) => (
+            <tr key={c.cert_number}>
+              <td className="hb-num px-4 py-3 text-xs font-semibold">{c.cert_number}</td>
+              <td className="px-4 py-3 font-semibold">{c.full_name}</td>
+              <td className="px-4 py-3">{c.mountain_name}</td>
+              <td className="px-4 py-3">{c.hike_date}</td>
+              <td className="px-4 py-3"><div className="flex justify-end gap-1.5">
+                <Link href={`/sertifikat/verifikasi/${c.cert_number}`} aria-label={`Verifikasi ${c.cert_number}`} className="flex h-11 w-11 items-center justify-center rounded-[var(--hb-r-md)] border border-[var(--hb-line)] hover:bg-[var(--hb-surface-2)]"><ExternalLink className="h-4 w-4" aria-hidden /></Link>
+                <button type="button" onClick={() => void remove(c.cert_number)} aria-label={`Hapus ${c.cert_number}`} className="flex h-11 w-11 items-center justify-center rounded-[var(--hb-r-md)] border border-[var(--hb-line)] text-[var(--hb-danger)] hover:bg-[var(--hb-surface-2)]"><Trash2 className="h-4 w-4" aria-hidden /></button>
+              </div></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

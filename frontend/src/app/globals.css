@@ -348,3 +348,10 @@ header .lg-glass nav a { transition: background-color .3s ease, color .3s ease; 
 @media (prefers-reduced-motion: reduce) {
   .lg-glass::before, .lg-glass-dark::before { animation: none; }
 }
+
+/* Panel (halaman dengan <main id="konten">): latar polos dari token. Landing tetap memakai latar asli di atas. */
+html body:has(#konten) {
+  background: var(--hb-paper);
+  color: var(--hb-ink);
+  animation: none;
+}

@@ -53,9 +53,9 @@ export function VBars({ data, xKey, yKey, color = "#10b981" }: { data: object[];
       <BarChart data={data} margin={{ top: 10, right: 8, left: -12, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke="rgba(148,163,184,.18)" />
         <XAxis dataKey={xKey} tickLine={false} axisLine={false} tick={TICK} />
-        <YAxis tickLine={false} axisLine={false} tick={TICK} />
+        <YAxis tickLine={false} axisLine={false} tick={TICK} allowDecimals={false} />
         <Tooltip {...TIP} cursor={{ fill: "rgba(148,163,184,.12)" }} />
-        <Bar dataKey={yKey} fill={color} radius={[10, 10, 0, 0]} maxBarSize={34} />
+        <Bar dataKey={yKey} fill={color} animationDuration={1400} animationEasing="ease-out" radius={[10, 10, 0, 0]} maxBarSize={34} />
       </BarChart>
     </ResponsiveContainer>
   );

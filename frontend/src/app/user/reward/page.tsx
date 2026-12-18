@@ -1,35 +1,38 @@
 "use client";
 
-import UnifiedSidebar from "@/components/UnifiedSidebar";
+import { Check, Lock } from "lucide-react";
+import RewardIcon from "@/components/RewardIcon";
 import { MOCK_REWARDS } from "@/lib/userMockData";
 
 export default function UserRewardPage() {
   const myCertCount = 1;
+  const next = MOCK_REWARDS.find((r) => myCertCount < r.min);
   return (
-    <UnifiedSidebar role="user">
-      <div className="space-y-6">
-        <div className="liquid-glass rounded-3xl p-6">
-          <h1 className="text-2xl font-black text-slate-900">Sistem Reward Pendakian</h1>
-          <p className="text-sm text-slate-600">Kumpulkan sertifikat pendakian untuk naik level (saat ini: <b>{myCertCount} sertifikat</b>).</p>
+    <div className="space-y-4">
+      <section className="hb-card flex flex-wrap items-center justify-between gap-4 p-5">
+        <div>
+          <p className="hb-mute text-sm font-semibold">Sertifikat yang kamu punya</p>
+          <p className="hb-num text-4xl font-bold">{myCertCount}</p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {MOCK_REWARDS.map((r) => {
-            const unlocked = myCertCount >= r.min;
-            return (
-              <div key={r.name} className={`rounded-3xl bg-white border p-6 space-y-2 ${unlocked ? "border-emerald-400 shadow-md" : "border-slate-200 opacity-75"}`}>
-                <div className="text-4xl">{r.icon}</div>
-                <h3 className="text-lg font-black text-slate-900">{r.label}</h3>
-                <p className="text-xs text-slate-600">{r.desc}</p>
-                <div className="pt-2">
-                  <span className={`badge ${unlocked ? "badge-success" : "badge-ghost"}`}>
-                    {unlocked ? "Terbuka" : `Butuh ${r.min} sertifikat`}
-                  </span>
-                </div>
+        {next && <p className="hb-mute max-w-sm text-sm">Butuh <b className="hb-num text-[var(--hb-ink)]">{next.min - myCertCount}</b> sertifikat lagi untuk naik ke <b className="text-[var(--hb-ink)]">{next.label}</b>.</p>}
+      </section>
+      <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {MOCK_REWARDS.map((r) => {
+          const unlocked = myCertCount >= r.min;
+          return (
+            <li key={r.name} className={`hb-card space-y-2 p-5 ${unlocked ? "border-l-[3px] border-l-[var(--hb-trail)]" : ""}`}>
+              <div className="flex items-start justify-between">
+                <RewardIcon label={r.label} className="h-10 w-10" />
+                <span className={`inline-flex items-center gap-1 rounded-[var(--hb-r-sm)] px-2 py-0.5 text-[11px] font-bold ${unlocked ? "hb-tone-emerald hb-chip" : "bg-[var(--hb-surface-2)] text-[var(--hb-mute)]"}`}>
+                  {unlocked ? <><Check className="h-3 w-3" aria-hidden /> Terbuka</> : <><Lock className="h-3 w-3" aria-hidden /> Butuh <span className="hb-num">{r.min}</span> sertifikat</>}
+                </span>
               </div>
-            );
-          })}
-        </div>
-      </div>
-    </UnifiedSidebar>
+              <h3 className="text-lg font-extrabold">{r.label}</h3>
+              <p className="hb-mute text-sm">{r.desc}</p>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }

@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import UnifiedSidebar from "@/components/UnifiedSidebar";
+import { Segmented } from "@/components/panel/ui";
 import { MOCK_CHECKLISTS } from "@/lib/userMockData";
+
+const TYPES = [{ v: "tektok", l: "Tektok" }, { v: "camp", l: "Camp" }] as { v: "tektok" | "camp"; l: string }[];
 
 export default function UserChecklistPage() {
   const [type, setType] = useState<"tektok" | "camp">("tektok");
@@ -10,36 +12,34 @@ export default function UserChecklistPage() {
 
   const groups = MOCK_CHECKLISTS[type];
   const total = groups.reduce((acc, g) => acc + g.items.length, 0);
-  const pct = Math.round((done.length / total) * 100);
+  const pct = total ? Math.round((done.length / total) * 100) : 0;
 
   return (
-    <UnifiedSidebar role="user">
-      <div className="space-y-6">
-        <div className="liquid-glass rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-black text-slate-900">Checklist Kesiapan Mendaki</h1>
-            <p className="text-sm text-slate-600">Progress persiapan Anda: <b>{pct}%</b></p>
-          </div>
-          <div className="join">
-            <button onClick={() => { setType("tektok"); setDone([]); }} className={`btn btn-sm join-item ${type === "tektok" ? "bg-emerald-600 text-white" : ""}`}>Tektok</button>
-            <button onClick={() => { setType("camp"); setDone([]); }} className={`btn btn-sm join-item ${type === "camp" ? "bg-emerald-600 text-white" : ""}`}>Camp</button>
+    <div className="space-y-4">
+      <section className="hb-card flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="min-w-[12rem] flex-1">
+          <p className="hb-mute text-sm font-semibold">Kesiapanmu</p>
+          <p className="flex items-baseline gap-2"><span className="hb-num text-3xl font-bold">{pct}%</span><span className="hb-mute text-sm"><span className="hb-num">{done.length}</span> dari <span className="hb-num">{total}</span> item</span></p>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--hb-surface-2)]" role="progressbar" aria-label="Progres checklist" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-full rounded-full bg-[var(--hb-forest)] transition-[width] duration-300" style={{ width: `${pct}%` }} />
           </div>
         </div>
-        <progress className="progress progress-success w-full h-3" value={pct} max="100"></progress>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {groups.map((g) => (
-            <div key={g.group} className="rounded-3xl bg-white border border-slate-200 p-5 space-y-3">
-              <h3 className="font-extrabold text-slate-900">{g.group}</h3>
-              {g.items.map((item) => (
-                <label key={item} className="flex items-center gap-3 text-sm cursor-pointer">
-                  <input type="checkbox" className="checkbox checkbox-success checkbox-sm" checked={done.includes(item)} onChange={() => setDone((p) => p.includes(item) ? p.filter((x) => x !== item) : [...p, item])} />
-                  <span className={done.includes(item) ? "line-through text-slate-400" : ""}>{item}</span>
-                </label>
-              ))}
-            </div>
-          ))}
-        </div>
+        <Segmented label="Jenis pendakian" options={TYPES} value={type} onChange={(v) => { setType(v); setDone([]); }} />
+      </section>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {groups.map((g) => (
+          <fieldset key={g.group} className="hb-card space-y-1 p-5">
+            <legend className="sr-only">{g.group}</legend>
+            <h3 className="mb-2 font-extrabold" aria-hidden>{g.group}</h3>
+            {g.items.map((item) => (
+              <label key={item} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-[var(--hb-r-md)] px-2 text-sm hover:bg-[var(--hb-surface-2)]">
+                <input type="checkbox" className="checkbox checkbox-sm" checked={done.includes(item)} onChange={() => setDone((p) => p.includes(item) ? p.filter((x) => x !== item) : [...p, item])} />
+                <span className={done.includes(item) ? "hb-mute line-through" : ""}>{item}</span>
+              </label>
+            ))}
+          </fieldset>
+        ))}
       </div>
-    </UnifiedSidebar>
+    </div>
   );
 }

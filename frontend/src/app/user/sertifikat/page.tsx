@@ -1,38 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import UnifiedSidebar from "@/components/UnifiedSidebar";
+import { Award, ExternalLink, Printer } from "lucide-react";
+import { Card, Empty } from "@/components/panel/ui";
+import { btnGhost, btnPrimary } from "@/components/panel/form";
 import { MOCK_CERTIFICATES } from "@/lib/mockData";
-import { Award, Printer, ExternalLink } from "lucide-react";
 
 export default function UserSertifikatPage() {
+  if (MOCK_CERTIFICATES.length === 0) {
+    return <Card><Empty title="Belum ada sertifikat" text="Sertifikat terbit otomatis setelah bukti pendakianmu diverifikasi admin." icon={Award} action={<Link href="/user/booking" className={btnPrimary}>Lihat booking saya</Link>} /></Card>;
+  }
   return (
-    <UnifiedSidebar role="user">
-      <div className="space-y-6">
-        <div className="liquid-glass rounded-3xl p-6">
-          <h1 className="text-2xl font-black text-slate-900">Sertifikat Digital Saya</h1>
-          <p className="text-sm text-slate-600">Klik Cetak untuk print atau simpan sebagai PDF.</p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {MOCK_CERTIFICATES.map((c) => (
-            <div key={c.cert_number} className="rounded-3xl bg-white border-2 border-emerald-200 p-6 space-y-4 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="badge badge-success badge-soft font-bold">Terverifikasi</span>
-                <Award className="h-7 w-7 text-emerald-600" />
-              </div>
-              <div>
-                <h2 className="text-xl font-black text-slate-900">{c.mountain_name}</h2>
-                <p className="text-xs text-slate-500">{c.altitude} mdpl · {c.hike_date}</p>
-              </div>
-              <div className="rounded-xl bg-slate-50 p-2.5 font-mono text-xs text-emerald-700">{c.cert_number}</div>
-              <div className="flex gap-2">
-                <button onClick={() => window.print()} className="btn btn-sm rounded-xl bg-emerald-600 text-white border-none"><Printer className="h-3.5 w-3.5" /> Cetak PDF</button>
-                <Link href={`/sertifikat/verifikasi/${c.cert_number}`} className="btn btn-sm rounded-xl"><ExternalLink className="h-3.5 w-3.5" /> Verifikasi QR</Link>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </UnifiedSidebar>
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      {MOCK_CERTIFICATES.map((c) => (
+        <article key={c.cert_number} className="hb-card hb-contour space-y-4 p-5">
+          <div className="flex items-center justify-between">
+            <span className="hb-tone-emerald hb-chip inline-flex items-center gap-1.5 rounded-[var(--hb-r-sm)] px-2 py-0.5 text-[11px] font-bold"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current" />Terverifikasi</span>
+            <Award className="h-6 w-6 text-[var(--hb-forest)]" aria-hidden />
+          </div>
+          <div>
+            <h2 className="text-xl font-extrabold">{c.mountain_name}</h2>
+            <p className="hb-mute text-xs"><span className="hb-num">{c.altitude} mdpl</span> &middot; {c.hike_date}</p>
+          </div>
+          <p className="hb-num rounded-[var(--hb-r-md)] bg-[var(--hb-surface-2)] px-3 py-2 text-xs">{c.cert_number}</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => window.print()} className={btnPrimary}><Printer className="h-4 w-4" aria-hidden /> Cetak atau simpan PDF</button>
+            <Link href={`/sertifikat/verifikasi/${c.cert_number}`} className={btnGhost}><ExternalLink className="h-4 w-4" aria-hidden /> Verifikasi QR</Link>
+          </div>
+        </article>
+      ))}
+    </div>
   );
 }

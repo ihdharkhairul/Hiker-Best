@@ -1,8 +1,9 @@
 "use client";
 
+import SplitWords from "@/components/motion/SplitWords";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, BadgeCheck, CloudOff, Droplets, Sparkles, Star, Wind } from "lucide-react";
+import { ArrowRight, BadgeCheck, CloudOff, Droplets, Star, Wind } from "lucide-react";
 import Marquee from "./Marquee";
 import { api, formatDate } from "@/lib/api";
 import { MOCK_MOUNTAINS } from "@/lib/mockData";
@@ -84,7 +85,7 @@ export function ReviewMarquee() {
   return (
     <section className="mt-20" aria-labelledby="cerita-title">
       <div className="mx-auto mb-6 max-w-7xl px-4 text-center sm:px-6">
-        <h2 id="cerita-title" className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Cerita dari Para Pendaki</h2>
+        <h2 id="cerita-title" className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl"><SplitWords text="Cerita dari Para Pendaki" /></h2>
         <p className="mt-2 text-sm text-slate-500">Ulasan dari pendaki yang sudah menyelesaikan pendakiannya. Nama disensor demi privasi.</p>
       </div>
       {!items ? (
@@ -150,8 +151,7 @@ export function MountainMarquee() {
     <section className="mt-20" aria-labelledby="populer-title">
       <div className="mx-auto mb-6 flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4 sm:px-6">
         <div>
-          <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600"><Sparkles className="h-3.5 w-3.5" /> Destinasi Pilihan</span>
-          <h2 id="populer-title" className="text-2xl font-black text-slate-900 sm:text-4xl">Gunung <span className="text-emerald-600">Populer</span> Jawa Barat</h2>
+          <h2 id="populer-title" className="text-2xl font-black text-slate-900 sm:text-4xl"><SplitWords text="Gunung" /> <SplitWords text="Populer" className="text-emerald-600" delay={0.1} /> <SplitWords text="Jawa Barat" delay={0.2} /></h2>
         </div>
         <Link href="/destinasi" className="btn btn-outline btn-sm rounded-xl border-slate-300 text-slate-700 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white">Lihat Semua Gunung <ArrowRight className="h-3.5 w-3.5" /></Link>
       </div>
@@ -229,8 +229,7 @@ export function WeatherMarquee() {
     <section id="cuaca" className="mt-20" aria-labelledby="cuaca-title">
       <div className="mx-auto mb-6 flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4 sm:px-6">
         <div>
-          <span className="badge badge-soft badge-info mb-2 font-bold">Langsung dari BMKG</span>
-          <h2 id="cuaca-title" className="text-2xl font-black text-slate-900 sm:text-3xl">Kondisi <span className="text-sky-600">Cuaca</span> Terkini</h2>
+          <h2 id="cuaca-title" className="text-2xl font-black text-slate-900 sm:text-3xl"><SplitWords text="Kondisi" /> <SplitWords text="Cuaca" className="text-sky-600" delay={0.1} /> <SplitWords text="Terkini" delay={0.2} /></h2>
         </div>
         <Link href="/cuaca" className="btn btn-outline btn-sm rounded-xl border-sky-300 text-sky-700 hover:bg-sky-600 hover:text-white">Lihat Semua Cuaca <ArrowRight className="h-3.5 w-3.5" /></Link>
       </div>
