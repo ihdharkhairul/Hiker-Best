@@ -1,5 +1,6 @@
+import LogoMark from "@/components/brand/LogoMark";
 import Link from "next/link";
-import { Mountain, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 
 export default function FooterLiquid() {
   return (
@@ -8,7 +9,7 @@ export default function FooterLiquid() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           <div>
             <div className="flex items-center gap-2.5 mb-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white"><Mountain className="h-4 w-4" /></div>
+              <LogoMark className="h-10 w-10" />
               <span className="text-lg font-extrabold text-slate-900">Hiker<span className="text-emerald-600">Best</span></span>
             </div>
             <p className="text-sm text-slate-500 leading-relaxed">Platform terpercaya untuk informasi pendakian gunung di Jawa Barat. Mulai petualangan Anda bersama komunitas pendaki kami.</p>

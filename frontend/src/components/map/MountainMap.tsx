@@ -252,7 +252,6 @@ export default function MountainMap({ detailBase = "/destinasi" }: { detailBase?
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">{me ? "Terdekat dari lokasimu" : "Pilih gunung"}</p>
             <h3 className="hb-ink-strong mt-1 text-lg font-black leading-tight">{me ? "Gunung terdekat" : `${located.length} gunung di peta`}</h3>
-            {!me && <p className="hb-ink mt-1 text-xs">Tekan titik di peta atau salah satu gunung berikut. Tekan Lokasi saya untuk melihat jaraknya.</p>}
             <ul className="mt-3 grid gap-2">
               {(me ? nearest : located.slice(0, 5)).map((m) => (
                 <li key={m.id}>

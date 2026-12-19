@@ -22,7 +22,7 @@ class BookingController extends Controller
 
     public function show(Booking $booking)
     {
-        return new BookingResource($booking->load(['user', 'mountain', 'proof', 'certificate', 'bookingChecklist']));
+        return new BookingResource($booking->load(['user', 'mountain', 'proof', 'certificate', 'bookingChecklist', 'members']));
     }
 
     public function approve(Request $request, Booking $booking)

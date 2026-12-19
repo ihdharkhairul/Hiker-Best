@@ -20,7 +20,7 @@ export default function RegistrasiPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (f.password !== f.password_confirmation) return setError("Konfirmasi password tidak cocok.");
+    if (f.password !== f.password_confirmation) return setError("Konfirmasi kata sandi tidak cocok.");
     setBusy(true);
     try {
       await register({ ...f, username: f.username.trim().toLowerCase(), email: f.email.trim().toLowerCase() });
@@ -46,8 +46,8 @@ export default function RegistrasiPage() {
           <input type="email" placeholder="Email" required autoComplete="email" className={field} value={f.email} onChange={set("email")} />
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <input type="password" placeholder="Password (min. 8)" required minLength={8} autoComplete="new-password" className={field} value={f.password} onChange={set("password")} />
-          <input type="password" placeholder="Konfirmasi password" required autoComplete="new-password" className={field} value={f.password_confirmation} onChange={set("password_confirmation")} />
+          <input type="password" placeholder="Kata sandi (min. 8 karakter)" required minLength={8} autoComplete="new-password" className={field} value={f.password} onChange={set("password")} />
+          <input type="password" placeholder="Ulangi kata sandi" required autoComplete="new-password" className={field} value={f.password_confirmation} onChange={set("password_confirmation")} />
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <select className="select select-bordered w-full rounded-xl bg-white" value={f.gender} onChange={set("gender")}><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>

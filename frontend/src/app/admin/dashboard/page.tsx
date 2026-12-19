@@ -66,7 +66,7 @@ export default function AdminDashboardPage() {
         <Kpi label="Sertifikat Terbit" value={data.total_certs.toLocaleString("id-ID")} hint={`${data.total_tips} artikel tips`} icon={Award} tone="violet" />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card title="Booking per Bulan" sub={`Tahun ${new Date().getFullYear()}`} className="xl:col-span-2"
 >
           <div className="h-64 sm:h-72"><AreaTrend data={trend} xKey="m" yKey="v" id="adm-book" color="var(--hb-forest)" /></div>
@@ -77,7 +77,7 @@ export default function AdminDashboardPage() {
         </Card>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card title="Gunung Terpopuler" sub="Berdasarkan jumlah booking">
           {data.top_mountains.length === 0 ? <Empty text="Belum ada data booking." /> : <div className="h-60"><HBars data={data.top_mountains.map((t) => ({ name: (t.name ?? "").replace("Gunung ", ""), v: t.total_bookings }))} xKey="name" yKey="v" /></div>}
         </Card>

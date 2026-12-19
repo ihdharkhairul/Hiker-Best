@@ -31,6 +31,14 @@ export interface Booking {
   proof?: { id: number; status: string; photo_peak_url: string | null; photo_act_url: string | null; reject_note: string | null } | null;
   certificate?: { id: number; cert_number: string } | null;
   checklist_ids?: number[];
+  /** Anggota rombongan selain ketua (hanya di detail booking). */
+  members?: BookingMember[];
+}
+
+export interface BookingMember {
+  position: number; full_name: string; nik: string; phone: string; email: string | null; age: number | null; gender: string | null;
+  address: string | null; blood_type: string | null; emergency_name: string; emergency_phone: string; emergency_relation: string | null;
+  experience: string | null; medical_notes: string | null;
 }
 
 export interface Certificate { id: number; cert_number: string; hike_date: string; issued_at: string; is_valid: boolean; booking_id: number; user?: { id: number; name: string; email: string }; mountain?: { id: number; name: string; slug: string; altitude: number; location: string; difficulty: string } }
