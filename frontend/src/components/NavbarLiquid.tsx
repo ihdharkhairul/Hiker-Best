@@ -1,10 +1,11 @@
 "use client";
 
+import LogoMark from "@/components/brand/LogoMark";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BookOpen, CloudSun, Compass, House, LayoutDashboard, LogIn, Mountain, ScrollText, UserRound, X } from "lucide-react";
+import { BookOpen, CloudSun, Compass, House, LayoutDashboard, LogIn, ScrollText, UserRound, X } from "lucide-react";
 import ThemeSwitcher from "./ThemeSwitcher";
 import { useAuth } from "@/lib/auth";
 
@@ -39,7 +40,7 @@ export default function NavbarLiquid() {
           className="hb-liquid hb-liquid-warp hb-nav mx-auto flex h-16 max-w-6xl items-center justify-between rounded-full pl-4 pr-2 shadow-xl shadow-emerald-900/10"
         >
           <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="HikerBest beranda">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-800 text-white"><Mountain className="h-[18px] w-[18px]" /></span>
+            <LogoMark className="h-10 w-10 drop-shadow-sm" />
             <span className="hb-ink-strong text-lg font-extrabold tracking-tight">Hiker<span className="text-emerald-700">Best</span></span>
           </Link>
 
@@ -47,7 +48,7 @@ export default function NavbarLiquid() {
             {NAV.map((n) => (
               <li key={n.href} onMouseEnter={() => setHover(n.href)} className="relative">
                 {pill === n.href && (
-                  <motion.span layoutId="hb-nav-pill" className="absolute inset-0 rounded-full bg-white/80 shadow-sm ring-1 ring-white" transition={{ type: "spring", stiffness: 380, damping: 30 }} />
+                  <motion.span layoutId="hb-nav-pill" className="hb-glass-pill absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.8 }} />
                 )}
                 <Link href={n.href} className={`relative block px-4 py-2 text-sm font-semibold transition-colors ${isActive(n.href) ? "text-emerald-800" : "text-slate-700 hover:text-emerald-800"}`}>{n.label}</Link>
               </li>
@@ -74,7 +75,7 @@ export default function NavbarLiquid() {
       <header className="fixed inset-x-0 top-0 z-50 px-3 lg:hidden" style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}>
         <div className="hb-liquid hb-nav flex h-14 items-center justify-between rounded-full pl-3 pr-2 shadow-xl shadow-emerald-900/10">
           <Link href="/" className="flex min-w-0 items-center gap-2" aria-label="HikerBest beranda">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-800 text-white"><Mountain className="h-[18px] w-[18px]" /></span>
+            <LogoMark className="h-9 w-9 drop-shadow-sm" />
             <span className="hb-ink-strong truncate text-base font-extrabold tracking-tight">Hiker<span className="text-emerald-700">Best</span></span>
           </Link>
           <div className="flex items-center gap-1.5">

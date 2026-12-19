@@ -26,7 +26,7 @@ class BookingService
             $required = ChecklistItem::whereIn('checklist_id', $checklistIds)->where('is_required', true)->pluck('id')->all();
             abort_if(array_diff($required, $checked) !== [], 422, 'Semua item wajib harus dicentang sebelum melanjutkan.');
 
-            $booking = Booking::create(Arr::except($data, ['checklist']) + [
+            $booking = Booking::create(Arr::except($data, ['checklist', 'members']) + [
                 'booking_code' => $this->generateCode(),
                 'user_id' => $user->id,
                 'total_price' => $mountain->ticket_price * $data['participants'],
@@ -38,6 +38,14 @@ class BookingService
                 'hiking_type' => $data['hiking_type'],
                 'checklist_data' => json_encode($checked),
             ]);
+
+            // Anggota rombongan: peserta ke-2 dst. (ketua = peserta 1, datanya di tabel bookings)
+            foreach (array_values($data['members'] ?? []) as $i => $member) {
+                $booking->members()->create(Arr::only($member, [
+                    'full_name', 'nik', 'phone', 'email', 'age', 'gender', 'address', 'blood_type',
+                    'emergency_name', 'emergency_phone', 'emergency_relation', 'experience', 'medical_notes',
+                ]) + ['position' => $i + 2]);
+            }
 
             return $booking;
         });

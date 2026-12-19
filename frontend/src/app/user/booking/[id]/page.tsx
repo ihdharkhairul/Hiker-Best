@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { ArrowLeft, Award, Camera, Map as MapIcon } from "lucide-react";
 import StatusFlow from "@/components/booking/StatusFlow";
+import MemberList from "@/components/booking/MemberList";
 import { Card, Empty, Skeleton, StatusBadge } from "@/components/panel/ui";
 import { allErrors } from "@/components/panel/form";
 import { api, formatDate, rupiah } from "@/lib/api";
@@ -43,6 +44,7 @@ export default function UserBookingDetailPage() {
         {b.proof?.status === "pending" && <p className="hb-tone-sky hb-chip mt-3 rounded-2xl p-3 text-sm font-semibold">Bukti sudah diunggah dan menunggu verifikasi admin.</p>}
       </Card>
       <Card title="Rincian"><dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">{rows.map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-[var(--p-card-b)] py-1.5"><dt className="hb-mute">{k}</dt><dd className="text-right font-bold">{v}</dd></div>)}</dl></Card>
+      {(b.members?.length ?? 0) > 0 && <Card title="Anggota rombongan" sub={`Peserta 1 adalah ${b.full_name} (ketua).`}><MemberList members={b.members ?? []} /></Card>}
       {msg && <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm font-semibold text-rose-600">{msg}</p>}
       <div className="flex flex-wrap gap-2">
         {b.status === "pending" && <button type="button" onClick={cancel} className="btn rounded-xl border border-rose-400 bg-transparent text-rose-600">Batalkan booking</button>}

@@ -1,3 +1,7 @@
+"use client";
+
+import { useId } from "react";
+import { motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { AlertTriangle, Inbox } from "lucide-react";
 import type { Tone } from "./menus";
@@ -64,11 +68,15 @@ export function Empty({ text, title, icon, action, kind = "empty" }: { text: str
 /** Pilihan satu dari beberapa (filter kategori, jenis pendakian). Tombol 44px, status terpilih diumumkan lewat aria-pressed. */
 export function Segmented<T extends string>({ options, value, onChange, label }: { options: readonly T[] | { v: T; l: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   const opts = (options as readonly (T | { v: T; l: string })[]).map((o) => (typeof o === "string" ? { v: o, l: o } : o));
+  const pill = useId();
   return (
-    <div role="group" aria-label={label} className="scrollbar-none flex max-w-full gap-1 overflow-x-auto rounded-[var(--hb-r-lg)] border border-[var(--hb-line)] bg-[var(--hb-surface)] p-1">
+    <div role="group" aria-label={label} className="hb-glass-track scrollbar-none flex max-w-full gap-1 overflow-x-auto rounded-[var(--hb-r-lg)] p-1">
       {opts.map((o) => (
         <button key={o.v} type="button" aria-pressed={value === o.v} onClick={() => onChange(o.v)}
-          className={`min-h-11 shrink-0 rounded-[var(--hb-r-md)] px-4 text-sm font-bold transition-colors ${value === o.v ? "bg-[var(--hb-forest)] text-[var(--hb-surface)]" : "hb-mute hover:bg-[var(--hb-surface-2)]"}`}>{o.l}</button>
+          className={`relative isolate min-h-11 shrink-0 rounded-[var(--hb-r-md)] px-4 text-sm font-bold transition-colors duration-300 ${value === o.v ? "text-[var(--hb-ink)]" : "hb-mute hover:text-[var(--hb-ink)]"}`}>
+          {value === o.v && <motion.span layoutId={`seg-${pill}`} aria-hidden className="hb-glass-pill absolute inset-0 -z-10 rounded-[var(--hb-r-md)]" transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.8 }} />}
+          {o.l}
+        </button>
       ))}
     </div>
   );
@@ -76,4 +84,12 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
 
 export function Skeleton({ className = "h-24" }: { className?: string }) {
   return <div role="status" aria-busy="true" aria-label="Memuat" className={`hb-card animate-pulse ${className}`} />;
+}
+
+/** Pesan gagal memuat yang seragam di semua halaman: judul jelas, alasan dari server, dan tombol coba lagi. */
+export function LoadError({ what, error, onRetry }: { what: string; error: string; onRetry: () => void }) {
+  return (
+    <Empty kind="error" title={`${what} belum bisa dimuat`} text={error}
+      action={<button type="button" onClick={onRetry} className="btn min-h-11 rounded-[var(--hb-r-md)] border-none bg-[var(--hb-trail)] px-5 text-[var(--hb-on-trail)] shadow-none">Coba lagi</button>} />
+  );
 }

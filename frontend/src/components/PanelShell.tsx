@@ -5,9 +5,10 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, ExternalLink, LayoutGrid, LogOut, Mountain, Search, X } from "lucide-react";
+import { Bell, ExternalLink, LayoutGrid, LogOut, Search, X } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useApi } from "@/lib/useApi";
+import LogoMark from "@/components/brand/LogoMark";
 import AccountMenu from "./panel/AccountMenu";
 import SplitWords from "./motion/SplitWords";
 import LiveClock from "./LiveClock";
@@ -33,9 +34,9 @@ function heroImage(key: string): string {
   return HERO_IMAGES[h % HERO_IMAGES.length];
 }
 
-/** Logo kecil: satu bentuk, satu warna merek. */
+/** Logo HikerBest (matahari berkacamata di atas gunung). */
 function Mark({ size = "h-10 w-10" }: { size?: string }) {
-  return <span className={`${size} flex shrink-0 items-center justify-center rounded-[var(--hb-r-md)] bg-[var(--hb-forest)] text-[var(--hb-surface)]`}><Mountain className="h-5 w-5" aria-hidden /></span>;
+  return <LogoMark className={`${size} drop-shadow-sm`} />;
 }
 
 function Count({ n, label }: { n: number; label: string }) {
@@ -103,6 +104,8 @@ export default function PanelShell({ role, children }: { role: "admin" | "user";
   const pathname = usePathname();
   const [sheetFor, setSheetFor] = useState<string | null>(null);
   const sheet = sheetFor === pathname;
+  /** Menu yang sedang disorot; pil kaca meluncur ke sini, kembali ke menu aktif saat kursor keluar. */
+  const [hoverHref, setHoverHref] = useState<string | null>(null);
   const alert = useApi<{ total_pending?: number; pending_bookings?: number; pending_proofs?: number }>(ready && user?.role === role ? (role === "admin" ? "/admin/dashboard" : "/dashboard") : null);
 
   useEffect(() => {
@@ -162,12 +165,15 @@ export default function PanelShell({ role, children }: { role: "admin" | "user";
                 <span className="hb-mute block text-xs font-semibold">{roleName}</span>
               </span>
             </Link>
-            <nav data-hb-nav className="flex-1 overflow-y-auto px-3 pb-4" aria-label="Menu panel">
+            <nav data-hb-nav data-hb-pill data-lenis-prevent onMouseLeave={() => setHoverHref(null)} className="flex-1 overflow-y-auto overscroll-contain px-3 pb-4" aria-label="Menu panel">
               {groups.map((g) => (
                 <div key={g.group} role="group" aria-labelledby={`grp-${g.group}`}>
                   <p id={`grp-${g.group}`} className="hb-group-label">{g.group}</p>
                   {g.items.map((m) => (
-                    <Link key={m.href} href={m.href} data-active={isActive(m.href) ? "1" : "0"} aria-current={isActive(m.href) ? "page" : undefined} className={`hb-side-link hb-tone-${m.tone}`}>
+                    <Link key={m.href} href={m.href} onMouseEnter={() => setHoverHref(m.href)} onFocus={() => setHoverHref(m.href)} data-active={isActive(m.href) ? "1" : "0"} aria-current={isActive(m.href) ? "page" : undefined} className={`hb-side-link hb-tone-${m.tone} relative isolate`}>
+                      {(hoverHref ?? groups.flatMap((x) => x.items).find((x) => isActive(x.href))?.href) === m.href && (
+                        <motion.span layoutId="hb-side-pill" aria-hidden className="hb-glass-pill absolute inset-0 -z-10 rounded-[var(--hb-r-md)]" transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.8 }} />
+                      )}
                       <m.icon className="hb-ico h-[18px] w-[18px] shrink-0" aria-hidden />
                       <span className="min-w-0 truncate">{m.label}</span>
                       <Count n={countFor(m.href)} label="menunggu" />

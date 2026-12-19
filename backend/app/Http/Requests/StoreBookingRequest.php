@@ -38,6 +38,22 @@ class StoreBookingRequest extends FormRequest
             'medical_notes' => ['nullable', 'string'],
             'notes' => ['nullable', 'string'],
             'payment_method' => ['required', Rule::in(['transfer_bank', 'ewallet', 'qris', 'tunai'])],
+
+            // Anggota rombongan (opsional agar klien lama tetap jalan). Bila dikirim, jumlahnya harus = peserta - 1.
+            'members' => ['sometimes', 'array', 'size:'.max(0, (int) $this->input('participants', 1) - 1)],
+            'members.*.full_name' => ['required', 'string', 'max:100'],
+            'members.*.nik' => ['required', 'string', 'max:20'],
+            'members.*.phone' => ['required', 'string', 'max:20'],
+            'members.*.email' => ['nullable', 'email', 'max:100'],
+            'members.*.age' => ['nullable', 'integer', 'min:1', 'max:120'],
+            'members.*.gender' => ['nullable', 'string', 'max:10'],
+            'members.*.address' => ['nullable', 'string'],
+            'members.*.blood_type' => ['nullable', 'string', 'max:5'],
+            'members.*.emergency_name' => ['required', 'string', 'max:100'],
+            'members.*.emergency_phone' => ['required', 'string', 'max:20'],
+            'members.*.emergency_relation' => ['nullable', 'string', 'max:50'],
+            'members.*.experience' => ['nullable', 'string', 'max:50'],
+            'members.*.medical_notes' => ['nullable', 'string'],
         ];
     }
 
@@ -52,6 +68,14 @@ class StoreBookingRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['payment_method.required' => 'Pilih metode pembayaran.'];
+        return [
+            'payment_method.required' => 'Pilih metode pembayaran.',
+            'members.size' => 'Data anggota rombongan harus diisi untuk semua peserta selain ketua.',
+            'members.*.full_name.required' => 'Nama lengkap setiap anggota wajib diisi.',
+            'members.*.nik.required' => 'NIK setiap anggota wajib diisi.',
+            'members.*.phone.required' => 'No. HP setiap anggota wajib diisi.',
+            'members.*.emergency_name.required' => 'Nama kontak darurat setiap anggota wajib diisi.',
+            'members.*.emergency_phone.required' => 'HP kontak darurat setiap anggota wajib diisi.',
+        ];
     }
 }

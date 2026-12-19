@@ -2,47 +2,56 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Eye, Calendar } from "lucide-react";
-import { MOCK_TIPS } from "@/lib/mockData";
+import { ArrowLeft, Calendar, Eye, UserRound } from "lucide-react";
+import { Empty, Skeleton } from "@/components/panel/ui";
+import { fmtDate } from "@/components/TipBrowser";
+import { useApi } from "@/lib/useApi";
+import type { Tip } from "@/lib/types";
 
+/** Detail tips dari API (/tips/{slug}). Isi artikel ditulis admin dengan baris kosong sebagai pemisah paragraf. */
 export default function DetailTipsPage() {
   const { slug } = useParams<{ slug: string }>();
-  const tip = MOCK_TIPS.find((t) => t.slug === slug) || MOCK_TIPS[0];
-  const related = MOCK_TIPS.filter((t) => t.id !== tip.id && t.category === tip.category).slice(0, 3);
+  const { data, error, loading, reload } = useApi<{ tip: Tip; related: Tip[] }>(`/tips/${encodeURIComponent(slug)}`);
+  const back = <Link href="/tips" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--hb-mute)] hover:text-[var(--hb-forest)]"><ArrowLeft className="h-4 w-4" aria-hidden /> Semua tips</Link>;
+
+  if (error && !data) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-4 px-4 py-10 sm:px-6">{back}
+        <Empty kind="error" title="Artikel belum bisa dimuat" text={error}
+          action={<div className="flex flex-wrap justify-center gap-2"><button type="button" onClick={reload} className="hb-btn hb-btn-primary">Coba lagi</button><Link href="/tips" className="hb-btn hb-btn-ghost">Kembali ke tips</Link></div>} />
+      </div>
+    );
+  }
+  if (loading || !data) return <div className="mx-auto max-w-3xl space-y-4 px-4 py-10 sm:px-6">{back}<Skeleton className="h-12" /><Skeleton className="h-96" /></div>;
+
+  const { tip, related } = data;
+  const paras = (tip.content ?? "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      <article className="lg:col-span-8 rounded-3xl bg-white border border-slate-200 p-6 sm:p-10 space-y-6">
-        <div className="flex items-center justify-between">
-          <span className="badge badge-soft badge-warning font-bold">{tip.category}</span>
-          <Link href="/tips" className="text-xs font-bold text-slate-500 hover:text-emerald-600 flex items-center gap-1"><ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Tips</Link>
+    <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12">
+      <article className="hb-card space-y-6 p-6 sm:p-10 lg:col-span-8">
+        {back}
+        <div>
+          <span className="inline-flex rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700 ring-1 ring-amber-200">{tip.category}</span>
+          <h1 className="mt-3 text-2xl font-black leading-tight sm:text-4xl">{tip.title}</h1>
+          <p className="hb-mute mt-3 flex flex-wrap gap-x-4 gap-y-1 border-b border-[var(--hb-line)] pb-4 text-sm">
+            {tip.author?.name && <span className="inline-flex items-center gap-1.5"><UserRound className="h-4 w-4" aria-hidden />{tip.author.name}</span>}
+            <span className="inline-flex items-center gap-1.5"><Calendar className="h-4 w-4" aria-hidden />{fmtDate(tip.created_at)}</span>
+            <span className="inline-flex items-center gap-1.5"><Eye className="h-4 w-4" aria-hidden /><span className="tabular-nums">{tip.views.toLocaleString("id-ID")}</span> kali dibaca</span>
+          </p>
         </div>
-        <h1 className="text-2xl sm:text-4xl font-black text-slate-900 leading-tight">{tip.title}</h1>
-        <div className="flex items-center gap-4 text-xs text-slate-500 pb-4 border-b border-slate-100">
-          <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {tip.created_at}</span>
-          <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> {tip.views} views</span>
-        </div>
-        <div className="space-y-4 text-slate-700 leading-relaxed">
-          <p className="font-medium text-slate-800">{tip.excerpt}</p>
-          {tip.content.map((p, i) => <p key={i}>{p}</p>)}
-        </div>
-        <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-5 space-y-2.5">
-          <h3 className="font-extrabold text-emerald-900 text-sm">Poin Penting:</h3>
-          {tip.highlights.map((h) => (
-            <div key={h} className="flex items-center gap-2 text-sm text-emerald-800"><CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" /> {h}</div>
-          ))}
-        </div>
+        {tip.thumbnail_url && <img src={tip.thumbnail_url} alt="" className="max-h-[26rem] w-full rounded-2xl object-cover" />}
+        <div className="space-y-4 text-base leading-relaxed">{paras.map((p, i) => <p key={i} className="whitespace-pre-line">{p}</p>)}</div>
       </article>
-      <aside className="lg:col-span-4 space-y-4 sticky top-24">
-        <div className="liquid-glass rounded-3xl p-5 space-y-3">
-          <h3 className="font-extrabold text-slate-900">Artikel Terkait</h3>
-          {related.length > 0 ? related.map((r) => (
-            <Link key={r.id} href={`/tips/${r.slug}`} className="block rounded-2xl bg-white/80 p-3.5 hover:bg-white border border-slate-100 transition-colors">
-              <div className="text-sm font-bold text-slate-900">{r.title}</div>
-              <div className="text-xs text-slate-500 mt-1">{r.category}</div>
-            </Link>
-          )) : <p className="text-xs text-slate-500">Tidak ada artikel terkait.</p>}
-        </div>
+
+      <aside className="hb-card space-y-3 p-5 lg:sticky lg:top-24 lg:col-span-4">
+        <h2 className="font-extrabold">Artikel terkait</h2>
+        {related.length > 0 ? related.map((r) => (
+          <Link key={r.id} href={`/tips/${r.slug}`} className="block rounded-2xl border border-[var(--hb-line)] p-3.5 transition-colors hover:border-[var(--hb-forest)]">
+            <span className="block text-sm font-bold">{r.title}</span>
+            <span className="hb-mute mt-1 block text-xs">{r.category}</span>
+          </Link>
+        )) : <p className="hb-mute text-sm">Belum ada artikel lain di kategori ini.</p>}
       </aside>
     </div>
   );
