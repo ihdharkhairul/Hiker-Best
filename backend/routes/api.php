@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Admin as A;
 use App\Http\Controllers\Api\Auth\AuthController;
+use App\Http\Controllers\Api\Auth\PasswordResetController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CertificateController;
 use App\Http\Controllers\Api\CertificateVerifyController;
@@ -23,6 +24,8 @@ Route::prefix('v1')->group(function () {
     // ===== Publik =====
     Route::post('auth/register', [AuthController::class, 'register']);
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('auth/forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:5,1');
+    Route::post('auth/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1');
 
     Route::get('home', HomeController::class);
     Route::get('mountains', [MountainController::class, 'index']);

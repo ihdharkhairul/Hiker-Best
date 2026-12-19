@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Check, CheckCheck, ClipboardCheck, CreditCard, Eye, Mountain as MountainIcon, UserRound, X } from "lucide-react";
 import StatusFlow from "@/components/booking/StatusFlow";
+import MemberList from "@/components/booking/MemberList";
 import { Card, Empty, Skeleton, StatusBadge } from "@/components/panel/ui";
 import { Field, Modal, Pager, allErrors, areaCls, btnGhost, btnPrimary, inputCls } from "@/components/panel/form";
 import { api, formatDate, rupiah } from "@/lib/api";
@@ -22,7 +23,7 @@ function Review({ b, onClose, act }: { b: Booking; onClose: () => void; act: (ki
   const items = useMemo(() => (cls.data ?? []).flatMap((c) => c.items.map((i) => ({ ...i, group: c.title }))), [cls.data]);
   const done = (d.checklist_ids ?? []);
   const run = async (k: "approve" | "reject" | "complete") => { setBusy(true); await act(k, b.id, note); setBusy(false); };
-  const tabs = [{ t: "Gunung", i: MountainIcon }, { t: "Kesiapan", i: ClipboardCheck }, { t: "Data pendaki", i: UserRound }, { t: "Pembayaran", i: CreditCard }];
+  const tabs = [{ t: "Gunung", i: MountainIcon }, { t: "Kesiapan", i: ClipboardCheck }, { t: "Data rombongan", i: UserRound }, { t: "Pembayaran", i: CreditCard }];
   const row = (k: string, v: React.ReactNode) => <div className="flex justify-between gap-4 border-b border-[var(--p-card-b)] py-1.5 text-sm"><span className="hb-mute">{k}</span><span className="text-right font-bold">{v}</span></div>;
 
   return (
@@ -37,7 +38,9 @@ function Review({ b, onClose, act }: { b: Booking; onClose: () => void; act: (ki
           <div><p className="hb-mute mb-2 text-xs font-semibold">{done.length} item dicentang pendaki.</p>
             <ul className="grid gap-1 sm:grid-cols-2">{items.filter((i) => done.includes(i.id)).map((i) => <li key={i.id} className="flex items-center gap-2 text-sm"><Check className="h-4 w-4 shrink-0 text-emerald-600" />{i.item}</li>)}</ul>
             {items.filter((i) => i.is_required && !done.includes(i.id)).length > 0 && <p className="hb-tone-rose hb-chip mt-3 rounded-xl p-2 text-xs font-bold">Ada item wajib yang tidak tercentang pada checklist saat ini.</p>}</div>))}
-        {tab === 3 && <div>{row("Nama", d.full_name)}{row("NIK", d.nik)}{row("HP", d.phone)}{row("Email", d.email ?? "-")}{row("Pengalaman", d.experience ?? "-")}{row("Kontak darurat", `${d.emergency_name} (${d.emergency_phone})${d.emergency_relation ? `, ${d.emergency_relation}` : ""}`)}{row("Catatan medis", d.medical_notes ?? "-")}</div>}
+        {tab === 3 && <div>{row("Nama", d.full_name)}{row("NIK", d.nik)}{row("HP", d.phone)}{row("Email", d.email ?? "-")}{row("Pengalaman", d.experience ?? "-")}{row("Kontak darurat", `${d.emergency_name} (${d.emergency_phone})${d.emergency_relation ? `, ${d.emergency_relation}` : ""}`)}{row("Catatan medis", d.medical_notes ?? "-")}
+          {(d.members?.length ?? 0) > 0 && <div className="mt-4"><p className="mb-2 text-sm font-extrabold">Anggota rombongan ({d.members?.length} orang)</p><MemberList members={d.members ?? []} showPrivate /></div>}
+          {detail.loading && d.participants > 1 && !d.members && <Skeleton className="mt-4 h-24" />}</div>}
         {tab === 4 && <div>{row("Metode", d.payment_method.replace("_", " "))}{row("Total", rupiah(d.total_price))}{row("Status", <StatusBadge status={d.status} />)}{d.admin_notes && row("Catatan admin", d.admin_notes)}
           {d.proof && <div className="mt-3 grid grid-cols-2 gap-2">{[d.proof.photo_peak_url, d.proof.photo_act_url].map((u, i) => u && /* eslint-disable-next-line @next/next/no-img-element */ <img key={i} src={u} alt={i ? "Foto aktivitas" : "Foto puncak"} className="h-36 w-full rounded-xl object-cover" />)}</div>}</div>}
       </div>

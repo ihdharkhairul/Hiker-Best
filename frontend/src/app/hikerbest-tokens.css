@@ -159,12 +159,12 @@ html[data-hb-theme="fullcolor"] {
   --hb-contour-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M300 70c90-6 170 40 178 110 8 72-66 132-168 136-104 4-196-48-196-122 0-70 92-118 186-124Z'/%3E%3Cpath d='M302 104c70-4 132 30 138 84 6 56-52 100-130 102-80 2-150-36-150-92 0-54 70-90 142-94Z'/%3E%3Cpath d='M304 138c50-2 92 22 96 58 4 38-36 68-92 70-58 2-104-24-104-62 0-36 48-62 100-66Z'/%3E%3Cpath d='M306 170c30-2 54 12 56 34 2 22-22 38-54 40-34 2-60-14-60-36 0-20 28-36 58-38Z'/%3E%3Cpath d='M-20 360c80-30 150-20 230 6s170 30 250 0 130-40 170-30'/%3E%3Cpath d='M-20 392c80-30 160-18 240 8s170 26 250-4 120-36 160-28'/%3E%3Cpath d='M-20 30c70 24 130 30 200 6s120-34 190-14 150 30 250 0'/%3E%3Cpath d='M-20 4c70 22 140 26 210 2s130-30 200-10 140 26 230-2'/%3E%3C/svg%3E");
 }
 
-/* ===================== Tipografi: Archivo untuk semua teks ===================== */
-/* Angka (mdpl, jam, kode booking) memakai Archivo yang sama dengan angka tabular, tanpa huruf mono. */
+/* ===================== Tipografi: Outfit (UI) + Montserrat (judul) ===================== */
+/* Angka (mdpl, jam, kode booking) memakai Outfit dengan angka tabular, tanpa huruf mono. */
 body { --font-hb-mono: var(--font-hb-sans); }
-/* Judul: Archivo versi lebar, kesan papan penunjuk jalur */
-h1, h2, h3, .hb-h2, .hb-display { font-variation-settings: "wdth" 112; }
-.hb-display-wide { font-variation-settings: "wdth" 120; }
+/* Judul display: Montserrat, sedikit dirapatkan agar terasa megah tanpa kaku. */
+h1, h2, h3, .hb-h2, .hb-display { font-family: var(--font-hb-display), var(--font-hb-sans), system-ui, sans-serif; letter-spacing: -0.015em; }
+.hb-display-wide { letter-spacing: 0.01em; }
 
 /* ===================== Tombol: gaya bersama seluruh web =====================
  * Diadaptasi dari Aceternity UI "Hover Border Gradient" + "Moving Border":

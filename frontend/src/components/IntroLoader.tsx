@@ -1,8 +1,8 @@
 "use client";
 
+import LogoMark from "@/components/brand/LogoMark";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Mountain } from "lucide-react";
 
 /** Total durasi intro (detik). Tidak ada proses yang ditunggu: ini murni pembuka, bukan loading palsu. */
 const DRAW = 0.85;   // siluet gunung tergambar
@@ -78,7 +78,7 @@ export default function IntroLoader() {
         <motion.div className="mt-5 flex items-center gap-3"
           initial={reduce ? false : { opacity: 0, y: 10, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ delay: LOGO, duration: 0.5, ease: "easeOut" }}>
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-lime-300 text-emerald-950 shadow-lg shadow-black/30"><Mountain className="h-5 w-5" /></span>
+          <LogoMark className="h-12 w-12 drop-shadow-[0_8px_20px_rgba(0,0,0,.35)]" />
           <span className="hb-display text-3xl font-extrabold tracking-tight text-white">Hiker<span className="text-lime-300">Best</span></span>
         </motion.div>
       </motion.div>

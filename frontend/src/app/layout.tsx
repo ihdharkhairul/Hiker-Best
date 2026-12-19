@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Montserrat, Outfit } from "next/font/google";
 import "./globals.css";
 import "./hikerbest-tokens.css";
 import "./hikerbest-ui.css";
@@ -8,15 +8,17 @@ import { AuthProvider } from "@/lib/auth";
 import IntroLoader from "@/components/IntroLoader";
 import MotionController from "@/components/motion/MotionController";
 import { FeedbackProvider } from "@/components/ui/Feedback";
+import NetworkStatus from "@/components/ui/NetworkStatus";
 import LiquidFilter from "@/components/LiquidFilter";
 import PublicChrome from "@/components/PublicChrome";
 
 /**
- * Satu keluarga huruf untuk seluruh web: Archivo (Google Fonts, variable).
- * Sumbu lebar (wdth 62-125) dipakai agar judul terasa kokoh seperti papan penunjuk jalur,
- * sedangkan teks isi tetap lebar normal agar mudah dibaca. Angka memakai tabular-nums.
+ * Huruf (Google Fonts, variable):
+ * - Outfit: font utama seluruh UI (teks, tombol, form, angka) agar modern dan konsisten.
+ * - Montserrat: khusus judul display (h1-h3, .hb-display) untuk kesan megah, kokoh, dan eksploratif.
  */
-const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], display: "swap", variable: "--font-hb-sans" });
+const outfit = Outfit({ subsets: ["latin", "latin-ext"], display: "swap", variable: "--font-hb-sans" });
+const montserrat = Montserrat({ subsets: ["latin", "latin-ext"], display: "swap", variable: "--font-hb-display" });
 
 export const metadata: Metadata = {
   title: { default: "HikerBest | Jelajahi Puncak Jawa Barat", template: "%s | HikerBest" },
@@ -37,11 +39,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="id" data-theme="light" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: BOOT }} /></head>
-      <body className={`${archivo.className} ${archivo.variable} flex min-h-screen flex-col`}>
+      <body className={`${outfit.className} ${outfit.variable} ${montserrat.variable} flex min-h-screen flex-col`}>
         <LiquidFilter />
         <AuthProvider>
           <FeedbackProvider>
             <IntroLoader />
+            <NetworkStatus />
             <MotionController />
             <PublicChrome>{children}</PublicChrome>
           </FeedbackProvider>

@@ -50,6 +50,10 @@ class BookingResource extends JsonResource
             'user' => $this->whenLoaded('user', fn () => $this->user->only(['id', 'name', 'email', 'phone', 'username'])),
             'proof' => $this->whenLoaded('proof', fn () => $this->proof ? (new ProofResource($this->proof))->resolve() : null),
             'certificate' => $this->whenLoaded('certificate', fn () => $this->certificate?->only(['id', 'cert_number'])),
+            'members' => $this->whenLoaded('members', fn () => $this->members->map(fn ($m) => $m->only([
+                'position', 'full_name', 'nik', 'phone', 'email', 'age', 'gender', 'address', 'blood_type',
+                'emergency_name', 'emergency_phone', 'emergency_relation', 'experience', 'medical_notes',
+            ]))->values()),
             'checklist_ids' => $this->whenLoaded('bookingChecklist', fn () => $this->bookingChecklist
                 ? json_decode($this->bookingChecklist->checklist_data, true) : []),
         ];

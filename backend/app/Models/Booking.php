@@ -39,6 +39,12 @@ class Booking extends Model
         return $this->hasOne(BookingChecklist::class);
     }
 
+    /** Anggota rombongan selain ketua, urut sesuai nomor peserta. */
+    public function members()
+    {
+        return $this->hasMany(BookingMember::class)->orderBy('position');
+    }
+
     public function certificate()
     {
         return $this->hasOne(Certificate::class);

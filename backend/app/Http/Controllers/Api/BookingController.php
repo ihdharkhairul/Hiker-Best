@@ -36,7 +36,7 @@ class BookingController extends Controller
     {
         $this->ensureOwner($request, $booking);
 
-        return new BookingResource($booking->load([self::MOUNTAIN, 'proof', 'certificate', 'bookingChecklist']));
+        return new BookingResource($booking->load([self::MOUNTAIN, 'proof', 'certificate', 'bookingChecklist', 'members']));
     }
 
     public function cancel(Request $request, Booking $booking)

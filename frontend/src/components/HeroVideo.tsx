@@ -87,7 +87,7 @@ export default function HeroVideo() {
             </h1>
             <motion.p initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: MOVE, delay: b + 0.35 }}
               className="mt-4 max-w-xl text-sm font-medium leading-relaxed text-white/90 sm:mt-5 sm:text-base">
-              Booking izin pendakian resmi, cuaca langsung dari BMKG, peta semua gunung, ulasan pendaki asli, dan sertifikat digital summit.
+              Temukan destinasi pendakian, rencanakan perjalanan, dan mulai petualanganmu bersama HikerBest.
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: MOVE, delay: b + 0.45 }}
               className="mt-5 flex w-full max-w-sm gap-2.5 sm:mt-6 sm:max-w-none sm:justify-center sm:gap-3 lg:justify-start">
@@ -99,7 +99,7 @@ export default function HeroVideo() {
 
           {/* Carousel gunung 3D */}
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: b + 0.2 }} className="w-full lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
-            <MountainCarousel3D items={items} active={idx} onChange={setActive} />
+            <MountainCarousel3D items={items} active={idx} onChange={setActive} introDelay={b} />
           </motion.div>
           {stats && (
             <motion.dl initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: MOVE, delay: b + 0.55 }}

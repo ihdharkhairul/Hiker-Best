@@ -21,13 +21,14 @@ function run(root: ParentNode) {
     el.setAttribute("data-mo", "1");
   });
   root.querySelectorAll<HTMLElement>("[data-reveal]:not([data-mo])").forEach((el) => {
-    gsap.fromTo(el, { y: 28, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.85, ease: "power3.out", delay: delay(el), clearProps: "transform,opacity", scrollTrigger: trig(el, "top 93%") });
+    // Fade-in lembut: naik sedikit, dari buram ke tajam (terasa halus, tidak kaku).
+    gsap.fromTo(el, { y: 36, opacity: 0, filter: "blur(8px)" },
+      { y: 0, opacity: 1, filter: "blur(0px)", duration: 1.05, ease: "expo.out", delay: delay(el), clearProps: "transform,opacity,filter", scrollTrigger: trig(el, "top 90%") });
     el.setAttribute("data-mo", "1");
   });
   root.querySelectorAll<HTMLElement>("[data-stagger]:not([data-mo])").forEach((el) => {
-    gsap.fromTo(Array.from(el.children), { y: 26, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.75, ease: "power3.out", stagger: 0.08, delay: delay(el), clearProps: "transform,opacity", scrollTrigger: trig(el, "top 92%") });
+    gsap.fromTo(Array.from(el.children), { y: 30, opacity: 0, filter: "blur(6px)" },
+      { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.95, ease: "expo.out", stagger: 0.09, delay: delay(el), clearProps: "transform,opacity,filter", scrollTrigger: trig(el, "top 90%") });
     el.setAttribute("data-mo", "1");
   });
   root.querySelectorAll<HTMLElement>("[data-img-reveal]:not([data-mo])").forEach((el) => {
@@ -50,7 +51,9 @@ export default function MotionController() {
 
   useEffect(() => {
     if (reduced()) return;
-    lenis = new Lenis({ duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, anchors: true });
+    // allowNestedScroll: area yang bisa di-scroll di dalam halaman (sidebar panel, menu akun, modal, daftar) tetap bisa di-scroll
+    // dengan roda mouse/touchpad; sebelumnya Lenis menangkap roda sehingga menu panel user/admin tidak bisa digulir ke bawah.
+    lenis = new Lenis({ duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, anchors: true, allowNestedScroll: true });
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => lenis?.raf(t * 1000);
     gsap.ticker.add(tick);

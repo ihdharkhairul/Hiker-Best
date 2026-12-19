@@ -22,6 +22,10 @@ export class ApiError extends Error {
 
 type Opts = Omit<RequestInit, "body"> & { json?: unknown; form?: FormData };
 
+/** Sinyal jaringan untuk indikator loading & alert koneksi (components/ui/NetworkStatus). Tidak mengubah hasil api(). */
+export type NetSignal = "start" | "end" | "unreachable" | "reachable";
+const signal = (type: NetSignal) => { if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent<NetSignal>("hb-net", { detail: type })); };
+
 /** Pembungkus fetch: JSON atau multipart, Bearer token otomatis, error Laravel jadi ApiError. */
 export async function api<T>(path: string, opts: Opts = {}): Promise<T> {
   const { json, form, headers: h, ...rest } = opts;
@@ -35,11 +39,16 @@ export async function api<T>(path: string, opts: Opts = {}): Promise<T> {
   else if (json !== undefined) { headers.set("Content-Type", "application/json"); body = JSON.stringify(json); }
 
   let res: Response;
+  signal("start");
   try {
     res = await fetch(`${API_URL}${path}`, { ...rest, headers, body });
   } catch {
+    signal("end");
+    signal("unreachable");
     throw new ApiError(0, "Tidak bisa terhubung ke server. Pastikan backend berjalan.");
   }
+  signal("end");
+  signal("reachable");
 
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));

@@ -4,7 +4,15 @@ import SplitWords from "@/components/motion/SplitWords";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Award, CloudOff, Droplets, QrCode, ShieldCheck, Wind } from "lucide-react";
+import { Award, ChevronRight, ClipboardCheck, CloudOff, Droplets, Flag, Mountain as MountainIcon, QrCode, ShieldCheck, UserRound, Wind } from "lucide-react";
+
+/** Empat langkah booking digambar sebagai jalur pendakian: titik singgah + panah, berakhir di bendera puncak. */
+const BOOK_STEPS = [
+  { t: "Pilih Gunung", icon: MountainIcon },
+  { t: "Cek Kesiapan", icon: ClipboardCheck },
+  { t: "Isi Data", icon: UserRound },
+  { t: "Konfirmasi", icon: Flag },
+];
 import RewardIcon from "@/components/RewardIcon";
 import { api } from "@/lib/api";
 import { MOCK_MOUNTAINS } from "@/lib/mockData";
@@ -105,17 +113,34 @@ export default function BentoFeatures() {
           </div>
         </motion.div>
 
-        <motion.div {...rise} className="liquid-glass rounded-3xl p-6 md:col-span-5">
+        <motion.div {...rise} className="liquid-glass group/steps rounded-3xl p-6 md:col-span-5">
           <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg"><ShieldCheck className="h-5 w-5" /></div>
-          <h3 className="font-extrabold text-slate-900">Booking 4 Langkah</h3>
-          <p className="mt-1 text-xs leading-relaxed text-slate-600">Pilih gunung, cek kesiapan, isi data pendaki, lalu konfirmasi.</p>
-          <div className="mt-4 grid grid-cols-4 gap-2 text-center text-[11px] font-bold text-slate-700">
-            {["Gunung", "Kesiapan", "Data", "Konfirmasi"].map((s, i) => (
-              <div key={s} className="rounded-2xl bg-slate-900/5 p-2.5">
-                <span className="mx-auto mb-1 flex h-7 w-7 items-center justify-center rounded-full bg-lime-300 text-xs text-lime-950">{i + 1}</span>{s}
-              </div>
-            ))}
-          </div>
+          <h3 className="font-extrabold text-slate-900">Pendaftaran Pendakian</h3>
+          <p className="mt-1 text-xs leading-relaxed text-slate-600">Ajukan izin pendakian dengan empat langkah mudah.</p>
+          <ol aria-label="Langkah pendaftaran" className="relative mt-6 grid grid-cols-4">
+            {/* Garis jalur putus-putus yang tergambar dari kiri ke kanan saat terlihat */}
+            <motion.span aria-hidden initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, amount: 0.6 }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute left-[12.5%] right-[12.5%] top-6 origin-left border-t-2 border-dashed border-emerald-600/45" />
+            {BOOK_STEPS.map((s, i) => {
+              const last = i === BOOK_STEPS.length - 1;
+              return (
+                <motion.li key={s.t} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.6 }} transition={{ duration: 0.6, delay: 0.15 + i * 0.15, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative flex flex-col items-center px-1 text-center">
+                  <span className={`relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl shadow-md ring-4 ring-white/70 transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover/steps:-translate-y-0.5 ${last ? "bg-lime-300 text-lime-950" : "bg-emerald-800 text-white"}`}>
+                    <s.icon className="h-5 w-5" aria-hidden />
+                    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-[10px] font-black text-emerald-900 shadow ring-1 ring-emerald-900/10">{i + 1}</span>
+                  </span>
+                  <span className="mt-2.5 text-[11px] font-bold leading-tight text-slate-800 sm:text-xs">{s.t}</span>
+                  {/* Panah penunjuk arah di tengah garis menuju langkah berikutnya */}
+                  {!last && (
+                    <span aria-hidden className="absolute left-full top-6 z-10 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-emerald-700 shadow ring-1 ring-emerald-900/10 transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover/steps:translate-x-[-25%]">
+                      <ChevronRight className="h-3.5 w-3.5" strokeWidth={3} />
+                    </span>
+                  )}
+                </motion.li>
+              );
+            })}
+          </ol>
         </motion.div>
 
         <motion.div {...rise} className="liquid-glass rounded-3xl p-6 md:col-span-5">

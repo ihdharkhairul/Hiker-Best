@@ -40,10 +40,10 @@ export default function UserProfilPage() {
         </form>
 
         <div className="space-y-3 p-5 sm:p-6">
-          <h3 className="font-extrabold">Ganti password</h3>
-          <Field label="Password lama"><input type="password" autoComplete="current-password" className={inputCls} /></Field>
-          <Field label="Password baru"><input type="password" autoComplete="new-password" className={inputCls} /></Field>
-          <button type="button" className={btnGhost}>Perbarui password</button>
+          <h3 className="font-extrabold">Ganti kata sandi</h3>
+          <Field label="Kata sandi lama"><input type="password" autoComplete="current-password" className={inputCls} /></Field>
+          <Field label="Kata sandi baru"><input type="password" autoComplete="new-password" className={inputCls} /></Field>
+          <button type="button" className={btnGhost}>Perbarui kata sandi</button>
         </div>
       </section>
     </div>

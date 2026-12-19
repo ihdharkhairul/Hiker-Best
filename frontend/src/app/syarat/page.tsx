@@ -38,7 +38,7 @@ const CAMP_GEAR = [
 const PASALS: [string, string, string][] = [
   ["Pasal 1", "Penerimaan Ketentuan", "Dengan mendaftar dan memakai HikerBest, kamu menyetujui seluruh syarat dan ketentuan ini. Bila tidak setuju, hentikan penggunaan platform."],
   ["Pasal 2", "Layanan Platform", "HikerBest menyediakan informasi gunung Jawa Barat, pemesanan tiket, cuaca berdasarkan data BMKG, peta offline, checklist kesiapan, ulasan pendaki, dan sertifikat digital."],
-  ["Pasal 3", "Pendaftaran dan Akun", "Data akun harus asli dan akurat. Satu orang satu akun. Kamu bertanggung jawab atas kerahasiaan password. Memindahtangankan akun dilarang."],
+  ["Pasal 3", "Pendaftaran dan Akun", "Data akun harus asli dan akurat. Satu orang satu akun. Kamu bertanggung jawab atas kerahasiaan kata sandi. Memindahtangankan akun dilarang."],
   ["Pasal 4", "Pemesanan Tiket", "Booking terdiri dari empat langkah: pilih gunung dan jenis pendakian (tektok atau camp), lengkapi checklist peralatan wajib, isi data pendaki dan kontak darurat, lalu pilih pembayaran. Semua item wajib pada checklist harus dicentang sebelum booking dapat dikirim. Booking berstatus menunggu sampai admin menyetujui atau menolaknya."],
   ["Pasal 5", "Pembatalan dan Perubahan", "Booking yang masih menunggu dapat dibatalkan dari halaman detail booking. Penutupan jalur karena cuaca ekstrem, status vulkanik, atau kebijakan taman nasional mengikuti keputusan otoritas dan dapat memengaruhi jadwal."],
   ["Pasal 6", "Keselamatan Pendakian", "Informasi cuaca dan jalur bersifat referensi dan dapat berubah. Keputusan mendaki adalah tanggung jawab pribadi. Selalu lapor ke pos pendakian, ikuti arahan petugas, dan jangan mendaki saat cuaca berstatus waspada."],

@@ -82,7 +82,7 @@ export function pageMeta(pathname: string, role: "admin" | "user"): { title: str
       ? { title: "Dashboard Overview", sub: "Pantau operasional HikerBest di seluruh Jawa Barat", big: true }
       : { title: "Dashboard Pendaki", sub: "Pantau booking, cuaca gunung, dan pencapaianmu", big: true };
   }
-  if (seg === "booking" && parts[1] === "buat") return { title: "Booking Baru", sub: "Empat langkah menuju tiket pendakianmu", big: false };
+  if (seg === "booking" && parts[1] === "buat") return { title: "Pendaftaran Pendakian", sub: "Ajukan izin pendakian dengan empat langkah mudah.", big: false };
   if (seg === "booking" && parts[1]) return { title: "Detail Booking", sub: "Status, peserta, dan bukti pendakian", big: false };
   if ((seg === "destinasi" || seg === "gunung") && parts[1]) return { title: "Detail Gunung", sub: "Informasi lengkap, cuaca, dan ulasan pendaki", big: false };
   if (seg === "booking" && role === "user") return { title: "Booking Saya", sub: "Semua pemesanan tiket pendakianmu", big: false };

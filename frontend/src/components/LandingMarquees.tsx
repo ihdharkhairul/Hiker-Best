@@ -3,7 +3,7 @@
 import SplitWords from "@/components/motion/SplitWords";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, BadgeCheck, CloudOff, Droplets, Star, Wind } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BadgeCheck, CloudOff, Droplets, Star, Wind } from "lucide-react";
 import Marquee from "./Marquee";
 import { api, formatDate } from "@/lib/api";
 import { MOCK_MOUNTAINS } from "@/lib/mockData";
@@ -72,21 +72,19 @@ function ReviewCard({ r }: { r: LatestReview }) {
 
 export function ReviewMarquee() {
   const [items, setItems] = useState<LatestReview[] | null>(null);
-  const [sample, setSample] = useState(false);
 
   useEffect(() => {
     let alive = true;
     api<{ data: LatestReview[] }>("/reviews/latest?limit=14")
-      .then((r) => { if (!alive) return; if (r.data.length > 0) { setItems(r.data); } else { setItems(SAMPLES); setSample(true); } })
-      .catch(() => { if (alive) { setItems(SAMPLES); setSample(true); } });
+      .then((r) => { if (!alive) return; if (r.data.length > 0) { setItems(r.data); } else { setItems(SAMPLES); } })
+      .catch(() => { if (alive) { setItems(SAMPLES); } });
     return () => { alive = false; };
   }, []);
 
   return (
-    <section className="mt-20" aria-labelledby="cerita-title">
+    <section data-reveal className="mt-20" aria-labelledby="cerita-title">
       <div className="mx-auto mb-6 max-w-7xl px-4 text-center sm:px-6">
         <h2 id="cerita-title" className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl"><SplitWords text="Cerita dari Para Pendaki" /></h2>
-        <p className="mt-2 text-sm text-slate-500">Ulasan dari pendaki yang sudah menyelesaikan pendakiannya. Nama disensor demi privasi.</p>
       </div>
       {!items ? (
         <div className="mx-auto flex max-w-7xl gap-4 overflow-hidden px-4 sm:px-6" aria-busy="true">
@@ -95,7 +93,6 @@ export function ReviewMarquee() {
       ) : (
         <Marquee label="Ulasan pendaki" direction="left" items={items.map((r) => <ReviewCard key={r.id} r={r} />)} />
       )}
-      {sample && <p className="mt-3 text-center text-[11px] text-slate-400">Contoh tampilan. Ulasan pendaki asli akan muncul di sini setelah ada yang menulis.</p>}
     </section>
   );
 }
@@ -110,14 +107,16 @@ const mockCards = (): MtCard[] =>
 
 function MountainCardMini({ m }: { m: MtCard }) {
   return (
-    <Link href={`/destinasi/${m.slug}`} className="group relative block h-[320px] w-[240px] overflow-hidden rounded-3xl bg-emerald-950 shadow-sm sm:w-[270px]">
+    <Link href={`/destinasi/${m.slug}`} className="hb-mt-card group relative block h-[320px] w-[240px] overflow-hidden rounded-[28px] bg-emerald-950 shadow-sm ring-1 ring-black/5 transition-[transform,box-shadow] duration-700 ease-[cubic-bezier(.22,1,.36,1)] hover:-translate-y-1.5 hover:shadow-[0_24px_44px_-18px_rgba(6,60,40,.55)] focus-visible:-translate-y-1.5 sm:w-[270px]">
       {m.img && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={m.img} alt={m.name} loading="lazy" draggable={false} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+        <img src={m.img} alt={m.name} loading="lazy" draggable={false} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.1]" />
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
-      <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-bold text-white">{m.difficulty}</span>
-      <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent transition-opacity duration-700 group-hover:opacity-90" />
+      <span aria-hidden className="hb-mt-shine absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-white/0 via-white/35 to-white/0" />
+      <span className="absolute left-3 top-3 rounded-full border border-white/25 bg-black/40 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md transition-colors duration-500 group-hover:bg-lime-300 group-hover:text-lime-950">{m.difficulty}</span>
+      <span aria-hidden className="absolute right-3 top-3 flex h-9 w-9 translate-y-1 items-center justify-center rounded-full border border-white/40 bg-white/20 text-white opacity-0 backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-y-0 group-hover:opacity-100"><ArrowUpRight className="h-4 w-4" /></span>
+      <div className="absolute inset-x-0 bottom-0 p-4 text-white transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-1">
         <h3 className="text-lg font-extrabold leading-tight">{m.name}</h3>
         <p className="mt-0.5 text-xs font-medium text-white/80">{m.altitude.toLocaleString("id-ID")} mdpl &middot; {m.city}</p>
         <p className="mt-2 flex items-center gap-1 text-xs font-bold text-amber-300">
@@ -148,7 +147,7 @@ export function MountainMarquee() {
   }, []);
 
   return (
-    <section className="mt-20" aria-labelledby="populer-title">
+    <section data-reveal className="mt-20" aria-labelledby="populer-title">
       <div className="mx-auto mb-6 flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4 sm:px-6">
         <div>
           <h2 id="populer-title" className="text-2xl font-black text-slate-900 sm:text-4xl"><SplitWords text="Gunung" /> <SplitWords text="Populer" className="text-emerald-600" delay={0.1} /> <SplitWords text="Jawa Barat" delay={0.2} /></h2>
@@ -226,7 +225,7 @@ export function WeatherMarquee() {
   }, [load]);
 
   return (
-    <section id="cuaca" className="mt-20" aria-labelledby="cuaca-title">
+    <section data-reveal id="cuaca" className="mt-20" aria-labelledby="cuaca-title">
       <div className="mx-auto mb-6 flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4 sm:px-6">
         <div>
           <h2 id="cuaca-title" className="text-2xl font-black text-slate-900 sm:text-3xl"><SplitWords text="Kondisi" /> <SplitWords text="Cuaca" className="text-sky-600" delay={0.1} /> <SplitWords text="Terkini" delay={0.2} /></h2>
@@ -243,7 +242,6 @@ export function WeatherMarquee() {
       )}
       {items && items.length === 0 && <p className="mx-auto max-w-7xl px-4 text-sm font-medium text-slate-500 sm:px-6">Data BMKG belum tersedia untuk gunung mana pun.</p>}
       {items && items.length > 0 && <Marquee label="Cuaca gunung" direction="left" secondsPerItem={6} items={items.map((w) => <WeatherCard key={w.mountain.slug} w={w} />)} />}
-      <p className="mt-3 text-center text-[11px] text-slate-400">Prakiraan kawasan sekitar gunung. Puncak biasanya lebih dingin dan berangin. Sumber: BMKG.</p>
     </section>
   );
 }

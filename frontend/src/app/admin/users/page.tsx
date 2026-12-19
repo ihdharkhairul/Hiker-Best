@@ -20,7 +20,7 @@ export default function AdminUsersPage() {
       ]}
       fields={[
         { key: "name", label: "Nama lengkap", req: true, half: true }, { key: "username", label: "Username", req: true, half: true, hint: "Hanya saat membuat akun baru." },
-        { key: "email", label: "Email", type: "email", req: true, half: true }, { key: "password", label: "Password", type: "password", req: true, half: true, hint: "Minimal 8 karakter. Kosongkan saat mengubah bila tidak diganti." },
+        { key: "email", label: "Email", type: "email", req: true, half: true }, { key: "password", label: "Kata sandi", type: "password", req: true, half: true, hint: "Minimal 8 karakter. Kosongkan saat mengubah bila tidak diganti." },
         { key: "phone", label: "No. HP", type: "tel", half: true }, { key: "status", label: "Status", type: "select", options: ["active", "inactive", "banned"], half: true },
         { key: "gender", label: "Gender", type: "select", options: ["", "L", "P"], half: true, nullable: true }, { key: "birth_date", label: "Tanggal lahir", type: "date", half: true },
         { key: "photo", label: "Foto profil", type: "file" },
