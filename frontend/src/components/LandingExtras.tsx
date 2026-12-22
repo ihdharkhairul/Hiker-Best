@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Star, Mountain } from "lucide-react";
 import { MOCK_MOUNTAINS } from "@/lib/mockData";
 import { useApi } from "@/lib/useApi";
+import { pickPhoto, usePhotoCheck } from "@/lib/mountainPhoto";
 import type { Mountain as ApiMountain, Paged } from "@/lib/types";
 
 /** Foto unggulan per slug (sama dengan hero); data gunung sendiri dari API, mock hanya cadangan saat API mati. */
@@ -23,11 +24,12 @@ export function ActivitySection() {
   const [mood, setMood] = useState("Semua");
   const lv = MOODS.find((m) => m.key === mood)?.levels;
   const { data } = useApi<Paged<ApiMountain>>("/mountains?per_page=50");
+  const ok = usePhotoCheck(data?.data.map((m) => m.thumbnail_url) ?? []);
   const all = useMemo(() => {
     const api = data?.data ?? [];
     if (!api.length) return MOCK_MOUNTAINS.map((m) => ({ id: m.id, slug: m.slug, name: m.name, difficulty: m.difficulty as string, altitude: m.altitude, thumbnail_url: m.thumbnail_url as string | null }));
-    return api.map((m) => ({ id: m.id, slug: m.slug, name: m.name, difficulty: m.difficulty as string, altitude: m.altitude, thumbnail_url: PHOTO.get(m.slug) ?? m.thumbnail_url }));
-  }, [data]);
+    return api.map((m) => ({ id: m.id, slug: m.slug, name: m.name, difficulty: m.difficulty as string, altitude: m.altitude, thumbnail_url: pickPhoto(m.thumbnail_url, PHOTO.get(m.slug), ok) }));
+  }, [data, ok]);
   const list = all.filter((m) => !lv || lv.includes(m.difficulty)).slice(0, 6);
   return (
     <section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6">

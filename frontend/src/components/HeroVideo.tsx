@@ -7,6 +7,7 @@ import { ArrowRight, Award, Compass, Mountain, Users } from "lucide-react";
 import MountainCarousel3D, { type CarouselMountain } from "@/components/MountainCarousel3D";
 import { useApi } from "@/lib/useApi";
 import { MOCK_MOUNTAINS } from "@/lib/mockData";
+import { pickPhoto, usePhotoCheck } from "@/lib/mountainPhoto";
 
 /** Lama gerak masuk teks hero (detik). */
 const MOVE = 0.6;
@@ -31,16 +32,17 @@ export default function HeroVideo() {
   const stats = useApi<{ stats: { total_mountains: number; total_users: number; total_certs: number } }>("/home").data?.stats;
   const api = useApi<{ data: ApiMt[] }>("/mountains?per_page=50").data?.data;
 
-  // Data gunung dari API bila tersedia (slug pasti cocok dengan halaman detail), foto dari aset lokal.
+  // Data gunung dari API bila tersedia (slug pasti cocok dengan halaman detail). Foto unggahan admin didahulukan bila bisa dimuat.
+  const ok = usePhotoCheck(api?.map((m) => m.thumbnail_url) ?? []);
   const items = useMemo<CarouselMountain[]>(() => {
     if (!api?.length) return fromMock();
     const seen = new Set<string>();
     const list = [...api].sort((a, b) => Number(!!b.is_featured) - Number(!!a.is_featured))
-      .map((m) => ({ slug: m.slug, name: m.name, city: m.city, altitude: m.altitude, difficulty: m.difficulty, img: PHOTO.get(m.slug) ?? m.thumbnail_url ?? "" }))
+      .map((m) => ({ slug: m.slug, name: m.name, city: m.city, altitude: m.altitude, difficulty: m.difficulty, img: pickPhoto(m.thumbnail_url, PHOTO.get(m.slug), ok) ?? "" }))
       .filter((m) => m.img && !seen.has(m.img) && seen.add(m.img))
       .slice(0, 9);
     return list.length >= 3 ? list : fromMock();
-  }, [api]);
+  }, [api, ok]);
 
   const [active, setActive] = useState(0);
   const idx = Math.min(active, items.length - 1);

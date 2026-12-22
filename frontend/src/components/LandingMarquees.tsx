@@ -7,6 +7,7 @@ import { ArrowRight, ArrowUpRight, BadgeCheck, CloudOff, Droplets, Star, Wind } 
 import Marquee from "./Marquee";
 import { api, formatDate } from "@/lib/api";
 import { MOCK_MOUNTAINS } from "@/lib/mockData";
+import { pickPhoto, usePhotoCheck } from "@/lib/mountainPhoto";
 
 const photo = (slug: string) => MOCK_MOUNTAINS.find((m) => m.slug === slug)?.thumbnail_url ?? null;
 
@@ -130,6 +131,8 @@ function MountainCardMini({ m }: { m: MtCard }) {
 
 export function MountainMarquee() {
   const [items, setItems] = useState<MtCard[]>(() => mockCards());
+  const [thumbs, setThumbs] = useState<Record<string, string | null>>({});
+  const ok = usePhotoCheck(Object.values(thumbs));
 
   useEffect(() => {
     let alive = true;
@@ -140,6 +143,7 @@ export function MountainMarquee() {
           .sort((a, b) => Number(b.is_featured ?? false) - Number(a.is_featured ?? false) || (b.views ?? 0) - (a.views ?? 0))
           .slice(0, 8)
           .map((m): MtCard => ({ id: m.id, name: m.name, slug: m.slug, city: m.city, altitude: m.altitude, difficulty: m.difficulty, rating_avg: Number(m.rating_avg ?? 0), rating_count: Number(m.rating_count ?? 0), img: photo(m.slug) ?? m.thumbnail_url }));
+        setThumbs(Object.fromEntries(top.map((m) => [m.slug, r.data.find((x) => x.slug === m.slug)?.thumbnail_url ?? null])));
         setItems(top);
       })
       .catch(() => { /* API belum jalan: tetap data bawaan */ });
@@ -154,7 +158,7 @@ export function MountainMarquee() {
         </div>
         <Link href="/destinasi" className="btn btn-outline btn-sm rounded-xl border-slate-300 text-slate-700 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white">Lihat Semua Gunung <ArrowRight className="h-3.5 w-3.5" /></Link>
       </div>
-      <Marquee label="Gunung populer" direction="right" items={items.map((m) => <MountainCardMini key={m.id} m={m} />)} />
+      <Marquee label="Gunung populer" direction="right" items={items.map((m) => <MountainCardMini key={m.id} m={{ ...m, img: pickPhoto(thumbs[m.slug], photo(m.slug), ok) ?? m.img }} />)} />
     </section>
   );
 }

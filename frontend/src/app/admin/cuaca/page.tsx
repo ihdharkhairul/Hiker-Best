@@ -2,7 +2,7 @@
 
 import AdminCrud from "@/components/panel/AdminCrud";
 import WeatherBoard from "@/components/weather/WeatherBoard";
-import { formatDate } from "@/lib/api";
+import { formatDate, todayWib } from "@/lib/api";
 import type { Mountain, Paged } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
@@ -16,7 +16,7 @@ export default function AdminWeatherPage() {
       <WeatherBoard role="admin" />
       <AdminCrud<W>
         title="Catatan Cuaca Manual" sub="Dipakai sebagai cadangan bila data BMKG belum tersedia untuk gunung tersebut." noun="catatan cuaca" path="/admin/weather" update="put"
-        defaults={{ mountain_id: String(mountains[0]?.id ?? ""), weather_condition: "Cerah", is_safe: true, record_date: new Date().toISOString().slice(0, 10) }}
+        defaults={{ mountain_id: String(mountains[0]?.id ?? ""), weather_condition: "Cerah", is_safe: true, record_date: todayWib() }}
         toValues={(r) => ({ ...(r as unknown as Record<string, unknown>), record_date: String(r.record_date).slice(0, 10) })}
         cols={[
           { label: "Gunung", cell: (r) => <span className="font-bold">{r.mountain?.name}</span> }, { label: "Tanggal", cell: (r) => formatDate(r.record_date) },
