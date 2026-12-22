@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ClipboardCheck, CreditCard, Mountain as MountainIcon, Tent, UserRound, Users, Zap } from "lucide-react";
 import { Card, Empty, Skeleton } from "@/components/panel/ui";
 import { Field, allErrors, areaCls, btnGhost, btnPrimary, inputCls } from "@/components/panel/form";
-import { api, rupiah } from "@/lib/api";
+import { api, rupiah, todayWib } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { Booking, Mountain, Paged } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
@@ -14,7 +14,7 @@ import { useApi } from "@/lib/useApi";
 interface CL { id: number; title: string; category: string; items: { id: number; item: string; is_required: boolean }[] }
 const STEPS = [{ t: "Pilih Gunung", icon: MountainIcon }, { t: "Cek Kesiapan", icon: ClipboardCheck }, { t: "Isi Data", icon: UserRound }, { t: "Konfirmasi", icon: CreditCard }];
 const PAY = [["qris", "QRIS"], ["transfer_bank", "Transfer bank"], ["ewallet", "E-wallet"], ["tunai", "Tunai di pos"]];
-const today = () => new Date().toISOString().slice(0, 10);
+const today = todayWib;
 /** Data satu anggota rombongan: sama lengkapnya dengan data ketua. */
 const blankMember = { full_name: "", nik: "", phone: "", email: "", age: "", gender: "", blood_type: "", address: "", emergency_name: "", emergency_phone: "", emergency_relation: "", experience: "", medical_notes: "" };
 type Member = typeof blankMember;

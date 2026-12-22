@@ -81,7 +81,12 @@ class UserController extends Controller
             $data['photo'] = basename($request->file('photo')->store('profiles', 'public'));
         }
 
+        abort_if($user->id === $request->user()->id && ($data['status'] ?? 'active') !== 'active', 422, 'Tidak bisa menonaktifkan akun sendiri.');
+
         $user->update($data);
+        if ($user->status !== 'active') {
+            $user->tokens()->delete(); // keluarkan dari semua perangkat, sama seperti tombol toggle
+        }
         Activity::log($request, 'update_user', 'users', "Update user ID:{$user->id}");
 
         return new UserResource($user->fresh());

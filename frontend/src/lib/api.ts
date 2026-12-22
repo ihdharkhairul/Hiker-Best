@@ -85,6 +85,9 @@ export function toForm(obj: Record<string, unknown>): FormData {
   return fd;
 }
 
+/** Tanggal hari ini menurut WIB (YYYY-MM-DD). toISOString() memakai UTC sehingga meleset sebelum pukul 07.00 WIB. */
+export const todayWib = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+
 export const rupiah = (n: number) => "Rp " + Math.round(n).toLocaleString("id-ID");
 
 export const formatDate = (iso?: string | null) =>
