@@ -9,6 +9,7 @@ use App\Models\Booking;
 use App\Models\HikingProof;
 use App\Services\BookingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class BookingController extends Controller
 {
@@ -55,7 +56,6 @@ class BookingController extends Controller
         $this->ensureOwner($request, $booking);
         abort_unless(in_array($booking->status, ['approved', 'ongoing'], true), 422, 'Booking belum disetujui.');
         abort_if($booking->proof()->where('status', '!=', 'rejected')->exists(), 422, 'Bukti sudah pernah diunggah.');
-        $booking->proof()->where('status', 'rejected')->delete();
 
         $request->validate([
             'photo_peak' => ['required', 'image', 'max:5120'],
@@ -65,6 +65,12 @@ class BookingController extends Controller
             'photo_peak.required' => 'Kedua foto wajib diunggah.',
             'photo_act.required' => 'Kedua foto wajib diunggah.',
         ]);
+
+        // Bukti lama yang ditolak baru dihapus (beserta fotonya) setelah file baru lolos validasi.
+        foreach ($booking->proof()->where('status', 'rejected')->get() as $old) {
+            Storage::disk('public')->delete(['proofs/'.$old->photo_peak, 'proofs/'.$old->photo_act]);
+            $old->delete();
+        }
 
         HikingProof::create([
             'booking_id' => $booking->id,
