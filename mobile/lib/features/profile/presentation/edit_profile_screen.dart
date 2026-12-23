@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../shared/widgets/panel_page.dart';
 
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/form_helpers.dart';
@@ -74,9 +75,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> with Form
   @override
   Widget build(BuildContext context) {
     final u = _u;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Ubah profil')),
-      body: ListView(padding: const EdgeInsets.all(20), children: [
+    return PanelScreen(body: ListView(padding: const EdgeInsets.all(20), children: [
         FormErrorBanner(formError),
         Center(
           child: Stack(children: [

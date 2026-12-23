@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../core/theme/hb_palette.dart';
 import '../../../shared/widgets/async_body.dart';
 import '../../../shared/widgets/hb_card.dart';
@@ -20,14 +21,12 @@ class RewardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.hb;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Reward')),
-      body: AsyncBody(
+    return PanelScreen(body: AsyncBody(
         value: ref.watch(rewardProvider),
         onRefresh: () async => ref.refresh(rewardProvider.future),
         builder: (d) => ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: kListPad,
           children: [
             HbCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

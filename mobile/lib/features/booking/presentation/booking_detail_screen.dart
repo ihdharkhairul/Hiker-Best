@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/hb_feedback.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/hb_palette.dart';
 import '../../../core/utils/formatters.dart';
@@ -24,26 +26,16 @@ class _State extends ConsumerState<BookingDetailScreen> {
   bool _busy = false;
 
   Future<void> _cancel() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Batalkan booking?'),
-        content: const Text('Booking ini akan dibatalkan dan tidak dapat dikembalikan.'),
-        actions: [
-          TextButton(onPressed: () => c.pop(false), child: const Text('Kembali')),
-          TextButton(onPressed: () => c.pop(true), child: const Text('Ya, batalkan')),
-        ],
-      ),
-    );
-    if (ok != true) return;
+    final ok = await hbConfirm(context, title: 'Batalkan booking?', message: 'Booking ini akan dibatalkan dan tidak dapat dikembalikan.', confirmLabel: 'Ya, batalkan', cancelLabel: 'Kembali', danger: true);
+    if (!ok) return;
     setState(() => _busy = true);
     try {
       await ref.read(bookingRepositoryProvider).cancel(widget.id);
       ref.invalidate(bookingDetailProvider(widget.id));
       ref.invalidate(bookingListProvider);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Booking dibatalkan.')));
+      if (mounted) toastSuccess('Booking dibatalkan.');
     } on ApiException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      if (mounted) toastError(e.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -52,12 +44,10 @@ class _State extends ConsumerState<BookingDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final prov = bookingDetailProvider(widget.id);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Detail Booking')),
-      body: AsyncBody(
+    return PanelScreen(body: AsyncBody(
         value: ref.watch(prov),
         onRefresh: () async => ref.refresh(prov.future),
-        loading: ListView(padding: const EdgeInsets.all(16), children: [Skeleton(height: 120, radius: 14), const SizedBox(height: 12), Skeleton(height: 260, radius: 14)]),
+        loading: ListView(padding: kListPad, children: [Skeleton(height: 120, radius: 14), const SizedBox(height: 12), Skeleton(height: 260, radius: 14)]),
         builder: _content,
       ),
     );
@@ -84,7 +74,7 @@ class _State extends ConsumerState<BookingDetailScreen> {
         );
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(16),
+      padding: kListPad,
       children: [
         HbCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -33,17 +33,18 @@ class AppTheme {
       outline: p.line, outlineVariant: p.line,
       primaryContainer: p.surface2, onPrimaryContainer: p.forest,
     );
-    const r = 12.0;
+    const r = 10.0;
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(r));
     return ThemeData(
       useMaterial3: true,
+      fontFamily: kSans,
       colorScheme: scheme,
       scaffoldBackgroundColor: p.paper,
       extensions: [p],
       appBarTheme: AppBarTheme(
         backgroundColor: p.paper, foregroundColor: p.ink, elevation: 0, scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: TextStyle(color: p.ink, fontSize: 20, fontWeight: FontWeight.w800),
+        titleTextStyle: TextStyle(color: p.ink, fontSize: 20, fontWeight: FontWeight.w800, fontFamily: kDisplay),
       ),
       cardTheme: CardThemeData(
         color: p.surface, elevation: 0, margin: EdgeInsets.zero,
@@ -93,6 +94,12 @@ class AppTheme {
         contentTextStyle: TextStyle(color: p.paper), shape: shape,
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: p.trail),
+      textTheme: ThemeData(brightness: scheme.brightness).textTheme.apply(fontFamily: kSans, bodyColor: p.ink, displayColor: p.ink).copyWith(
+        headlineLarge: TextStyle(fontFamily: kDisplay, fontWeight: FontWeight.w800, color: p.ink),
+        headlineMedium: TextStyle(fontFamily: kDisplay, fontWeight: FontWeight.w800, color: p.ink),
+        headlineSmall: TextStyle(fontFamily: kDisplay, fontWeight: FontWeight.w800, color: p.ink),
+        titleLarge: TextStyle(fontFamily: kDisplay, fontWeight: FontWeight.w800, color: p.ink),
+      ),
       pageTransitionsTheme: const PageTransitionsTheme(builders: {
         TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
       }),

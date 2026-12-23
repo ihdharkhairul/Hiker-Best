@@ -14,7 +14,6 @@ import '../../features/checklist/presentation/checklist_screen.dart';
 import '../../features/destinations/presentation/destination_detail_screen.dart';
 import '../../features/destinations/presentation/destinations_screen.dart';
 import '../../features/equipment/presentation/equipment_screen.dart';
-import '../../features/home/presentation/prepare_screen.dart';
 import '../../features/weather/presentation/weather_detail_screen.dart';
 import '../../features/weather/presentation/weather_screen.dart';
 import '../../features/booking/presentation/booking_detail_screen.dart';
@@ -30,7 +29,7 @@ import '../../features/map/presentation/offline_maps_screen.dart';
 import '../../features/profile/presentation/terms_screen.dart';
 import '../../features/reviews/presentation/my_reviews_screen.dart';
 import '../../features/tips/presentation/tips_screen.dart';
-import 'main_shell.dart';
+import 'panel_shell.dart';
 
 const _publicPaths = {'/login', '/registrasi', '/lupa-sandi', '/reset-sandi'};
 
@@ -57,54 +56,59 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/registrasi', builder: (_, _) => const RegisterScreen()),
       GoRoute(path: '/lupa-sandi', builder: (_, _) => const ForgotScreen()),
       GoRoute(path: '/reset-sandi', builder: (_, s) => ResetScreen(email: s.uri.queryParameters['email'])),
-      GoRoute(path: '/pesan', builder: (_, s) => BookingWizardScreen(presetSlug: s.uri.queryParameters['gunung'])),
-      GoRoute(path: '/akun/profil', builder: (_, _) => const EditProfileScreen()),
-      GoRoute(path: '/akun/sandi', builder: (_, _) => const ChangePasswordScreen()),
-      StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => MainShell(shell: shell),
-        branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/beranda', builder: (_, _) => const HomeScreen()),
+      ShellRoute(
+        builder: (_, _, child) => PanelShell(child: child),
+        routes: [
+          GoRoute(path: '/beranda', pageBuilder: (_, s) => _pg(s, const HomeScreen())),
+          GoRoute(path: '/pesan', pageBuilder: (_, s) => _pg(s, BookingWizardScreen(presetSlug: s.uri.queryParameters['gunung']))),
+          GoRoute(path: '/destinasi', pageBuilder: (_, s) => _pg(s, const DestinationsScreen()), routes: [
+            GoRoute(path: ':slug', pageBuilder: (_, s) => _pg(s, DestinationDetailScreen(slug: s.pathParameters['slug']!))),
           ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/destinasi', builder: (_, _) => const DestinationsScreen(), routes: [
-              GoRoute(path: ':slug', builder: (_, s) => DestinationDetailScreen(slug: s.pathParameters['slug']!)),
+          GoRoute(path: '/booking', pageBuilder: (_, s) => _pg(s, const BookingListScreen()), routes: [
+            GoRoute(path: ':id', pageBuilder: (_, s) => _pg(s, BookingDetailScreen(id: int.parse(s.pathParameters['id']!))), routes: [
+              GoRoute(path: 'bukti', pageBuilder: (_, s) => _pg(s, ProofUploadScreen(bookingId: int.parse(s.pathParameters['id']!)))),
             ]),
           ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/booking', builder: (_, _) => const BookingListScreen(), routes: [
-              GoRoute(path: ':id', builder: (_, s) => BookingDetailScreen(id: int.parse(s.pathParameters['id']!)), routes: [
-                GoRoute(path: 'bukti', builder: (_, s) => ProofUploadScreen(bookingId: int.parse(s.pathParameters['id']!))),
-              ]),
+          GoRoute(path: '/persiapan', redirect: (_, s) => s.uri.path == '/persiapan' ? '/persiapan/cuaca' : null, routes: [
+            GoRoute(path: 'cuaca', pageBuilder: (_, s) => _pg(s, const WeatherScreen()), routes: [
+              GoRoute(path: ':slug', pageBuilder: (_, s) => _pg(s, WeatherDetailScreen(slug: s.pathParameters['slug']!))),
             ]),
+            GoRoute(path: 'peta', pageBuilder: (_, s) => _pg(s, const MountainMapScreen())),
+            GoRoute(path: 'peta-offline', pageBuilder: (_, s) => _pg(s, const OfflineMapsScreen())),
+            GoRoute(path: 'tips', pageBuilder: (_, s) => _pg(s, const TipsScreen()), routes: [
+              GoRoute(path: ':slug', pageBuilder: (_, s) => _pg(s, TipDetailScreen(slug: s.pathParameters['slug']!))),
+            ]),
+            GoRoute(path: 'checklist', pageBuilder: (_, s) => _pg(s, const ChecklistScreen())),
+            GoRoute(path: 'peralatan', pageBuilder: (_, s) => _pg(s, const EquipmentScreen())),
           ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/persiapan', builder: (_, _) => const PrepareScreen(), routes: [
-              GoRoute(path: 'cuaca', builder: (_, _) => const WeatherScreen(), routes: [
-                GoRoute(path: ':slug', builder: (_, s) => WeatherDetailScreen(slug: s.pathParameters['slug']!)),
-              ]),
-              GoRoute(path: 'peta', builder: (_, _) => const MountainMapScreen()),
-              GoRoute(path: 'peta-offline', builder: (_, _) => const OfflineMapsScreen()),
-              GoRoute(path: 'tips', builder: (_, _) => const TipsScreen(), routes: [
-                GoRoute(path: ':slug', builder: (_, s) => TipDetailScreen(slug: s.pathParameters['slug']!)),
-              ]),
-              GoRoute(path: 'checklist', builder: (_, _) => const ChecklistScreen()),
-              GoRoute(path: 'peralatan', builder: (_, _) => const EquipmentScreen()),
+          GoRoute(path: '/akun', pageBuilder: (_, s) => _pg(s, const ProfileScreen()), routes: [
+            GoRoute(path: 'profil', pageBuilder: (_, s) => _pg(s, const EditProfileScreen())),
+            GoRoute(path: 'sandi', pageBuilder: (_, s) => _pg(s, const ChangePasswordScreen())),
+            GoRoute(path: 'riwayat', pageBuilder: (_, s) => _pg(s, const HistoryScreen())),
+            GoRoute(path: 'sertifikat', pageBuilder: (_, s) => _pg(s, const CertificatesScreen()), routes: [
+              GoRoute(path: ':id', pageBuilder: (_, s) => _pg(s, CertificateDetailScreen(id: int.parse(s.pathParameters['id']!)))),
             ]),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/akun', builder: (_, _) => const ProfileScreen(), routes: [
-              GoRoute(path: 'riwayat', builder: (_, _) => const HistoryScreen()),
-              GoRoute(path: 'sertifikat', builder: (_, _) => const CertificatesScreen(), routes: [
-                GoRoute(path: ':id', builder: (_, s) => CertificateDetailScreen(id: int.parse(s.pathParameters['id']!))),
-              ]),
-              GoRoute(path: 'ulasan', builder: (_, _) => const MyReviewsScreen()),
-              GoRoute(path: 'syarat', builder: (_, _) => const TermsScreen()),
-              GoRoute(path: 'reward', builder: (_, _) => const RewardScreen()),
-            ]),
+            GoRoute(path: 'ulasan', pageBuilder: (_, s) => _pg(s, const MyReviewsScreen())),
+            GoRoute(path: 'syarat', pageBuilder: (_, s) => _pg(s, const TermsScreen())),
+            GoRoute(path: 'reward', pageBuilder: (_, s) => _pg(s, const RewardScreen())),
           ]),
         ],
       ),
     ],
   );
 });
+
+/// Transisi halaman seperti template.tsx di web: fade + geser vertikal 8 px, 220 ms.
+CustomTransitionPage<void> _pg(GoRouterState s, Widget child) => CustomTransitionPage<void>(
+      key: s.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 260),
+      reverseTransitionDuration: const Duration(milliseconds: 180),
+      transitionsBuilder: (_, a, _, c) {
+        final curve = CurvedAnimation(parent: a, curve: const Cubic(.22, 1, .36, 1));
+        return FadeTransition(
+          opacity: curve,
+          child: SlideTransition(position: Tween(begin: const Offset(0, .012), end: Offset.zero).animate(curve), child: c),
+        );
+      },
+    );

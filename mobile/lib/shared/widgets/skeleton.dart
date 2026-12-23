@@ -8,13 +8,9 @@ class Skeleton extends StatefulWidget {
   final double height, radius;
 
   /// Daftar kartu skeleton untuk layar list.
-  static Widget list({int count = 4, double height = 96}) => ListView.separated(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
-        itemCount: count,
-        separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (_, _) => Skeleton(height: height, radius: 14),
-      );
+  static Widget list({int count = 4, double height = 96}) => Column(children: [
+        for (var i = 0; i < count; i++) Padding(padding: EdgeInsets.only(bottom: i == count - 1 ? 0 : 12), child: Skeleton(height: height, radius: 14)),
+      ]);
 
   @override
   State<Skeleton> createState() => _SkeletonState();

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/hb_button.dart';
 import '../../../shared/widgets/hb_text_field.dart';
@@ -34,9 +35,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> wit
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Ganti kata sandi')),
-        body: ListView(padding: const EdgeInsets.all(20), children: [
+  Widget build(BuildContext context) => PanelScreen(body: ListView(padding: const EdgeInsets.all(20), children: [
           FormErrorBanner(formError),
           HbTextField(controller: _old, label: 'Kata sandi lama', icon: Icons.lock_outline, obscure: true, error: err('old_password'), textInputAction: TextInputAction.next),
           const SizedBox(height: 14),

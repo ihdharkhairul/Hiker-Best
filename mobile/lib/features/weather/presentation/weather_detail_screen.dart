@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../core/theme/hb_palette.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/async_body.dart';
@@ -16,15 +17,13 @@ class WeatherDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.hb;
     final prov = weatherDetailProvider(slug);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Detail Cuaca')),
-      body: AsyncBody(
+    return PanelScreen(body: AsyncBody(
         value: ref.watch(prov),
         onRefresh: () async => ref.refresh(prov.future),
-        loading: ListView(padding: const EdgeInsets.all(16), children: [Skeleton(height: 140, radius: 14), const SizedBox(height: 12), Skeleton(height: 220, radius: 14)]),
+        loading: ListView(padding: kListPad, children: [Skeleton(height: 140, radius: 14), const SizedBox(height: 12), Skeleton(height: 220, radius: 14)]),
         builder: (w) => ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: kListPad,
           children: [
             Text(w.name, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
             if (w.altitude != null) Text('${w.altitude} mdpl', style: TextStyle(color: p.mute)),

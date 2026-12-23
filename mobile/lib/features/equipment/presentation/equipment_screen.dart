@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../core/theme/hb_palette.dart';
 import '../../../shared/widgets/async_body.dart';
 import '../../../shared/widgets/hb_card.dart';
@@ -13,16 +14,14 @@ class EquipmentScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.hb;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Perlengkapan')),
-      body: AsyncBody(
+    return PanelScreen(body: AsyncBody(
         value: ref.watch(equipmentProvider),
         onRefresh: () async => ref.refresh(equipmentProvider.future),
         builder: (groups) {
           if (groups.isEmpty) return const EmptyState(icon: Icons.backpack_outlined, title: 'Belum ada data perlengkapan');
           return ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: kListPad,
             children: [
               for (final e in groups.entries) ...[
                 Padding(
