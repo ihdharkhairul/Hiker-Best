@@ -21,5 +21,8 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        // Satu akun Admin Gunung untuk setiap gunung yang sudah ada (butuh ADMIN_DEFAULT_PASSWORD di .env).
+        $this->call(MountainAdminSeeder::class);
     }
 }

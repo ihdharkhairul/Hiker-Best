@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import '../config/app_config.dart';
 import '../storage/token_storage.dart';
 import 'api_exception.dart';
@@ -30,6 +31,9 @@ class ApiClient {
   final StreamController<bool> _reach = StreamController<bool>.broadcast();
   Stream<bool> get reachability => _reach.stream;
 
+  /// Jumlah request yang sedang berjalan (untuk pil "Memuat data" di atas layar).
+  final ValueNotifier<int> pending = ValueNotifier<int>(0);
+
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) =>
       _send(() => _dio.get(path, queryParameters: query));
 
@@ -43,12 +47,15 @@ class ApiClient {
   Future<dynamic> postForm(String path, FormData form) => _send(() => _dio.post(path, data: form));
 
   Future<dynamic> _send(Future<Response> Function() call) async {
+    pending.value++;
     try {
       final r = await call();
       _reach.add(true);
       return r.data;
     } on DioException catch (e) {
       throw await _map(e);
+    } finally {
+      pending.value = pending.value > 0 ? pending.value - 1 : 0;
     }
   }
 

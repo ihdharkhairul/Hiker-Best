@@ -1,11 +1,13 @@
 import {
   Award, Backpack, BookOpen, CloudSun, Compass, History, Image as ImageIcon, LayoutDashboard, ListChecks,
-  Map as MapIcon, MessageSquareText, Mountain, Ticket, Trophy, UserCircle, Users, type LucideIcon,
+  Map as MapIcon, MessageSquareText, Mountain, ShieldCheck, Ticket, Trophy, UserCircle, Users, type LucideIcon,
 } from "lucide-react";
 
 export type Tone = "emerald" | "sky" | "amber" | "violet" | "rose" | "teal";
 /** group: judul kelompok di sidebar dan sheet mobile. short: label pendek untuk dock. */
-export interface MenuItem { href: string; label: string; icon: LucideIcon; tone: Tone; group: string; short?: string }
+export interface MenuItem { href: string; label: string; icon: LucideIcon; tone: Tone; group: string; short?: string;
+  /** true = hanya tampil untuk Super Admin (Admin Gunung tidak melihat menu ini). */
+  superOnly?: boolean }
 
 /** Urutan = urutan tampil. Kelompok admin mengikuti tugas utama: tindakan dulu, lalu data, lalu konten. */
 export const ADMIN_MENU: MenuItem[] = [
@@ -13,13 +15,14 @@ export const ADMIN_MENU: MenuItem[] = [
   { href: "/admin/booking", label: "Booking", icon: Ticket, tone: "amber", group: "Perlu tindakan" },
   { href: "/admin/bukti", label: "Bukti Pendakian", short: "Bukti", icon: ImageIcon, tone: "violet", group: "Perlu tindakan" },
   { href: "/admin/gunung", label: "Gunung", icon: Mountain, tone: "teal", group: "Data" },
-  { href: "/admin/users", label: "Pengguna", icon: Users, tone: "sky", group: "Data" },
+  { href: "/admin/admin-gunung", label: "Admin Gunung", icon: ShieldCheck, tone: "violet", group: "Data", superOnly: true },
+  { href: "/admin/users", label: "Pengguna", icon: Users, tone: "sky", group: "Data", superOnly: true },
   { href: "/admin/sertifikat", label: "Sertifikat", icon: Award, tone: "amber", group: "Data" },
   { href: "/admin/ulasan", label: "Ulasan", icon: MessageSquareText, tone: "rose", group: "Data" },
   { href: "/admin/cuaca", label: "Cuaca", icon: CloudSun, tone: "sky", group: "Konten panduan" },
-  { href: "/admin/tips", label: "Tips", icon: BookOpen, tone: "emerald", group: "Konten panduan" },
-  { href: "/admin/peralatan", label: "Peralatan", icon: Backpack, tone: "teal", group: "Konten panduan" },
-  { href: "/admin/checklist", label: "Checklist", icon: ListChecks, tone: "violet", group: "Konten panduan" },
+  { href: "/admin/tips", label: "Tips", icon: BookOpen, tone: "emerald", group: "Konten panduan", superOnly: true },
+  { href: "/admin/peralatan", label: "Peralatan", icon: Backpack, tone: "teal", group: "Konten panduan", superOnly: true },
+  { href: "/admin/checklist", label: "Checklist", icon: ListChecks, tone: "violet", group: "Konten panduan", superOnly: true },
 ];
 
 /** Kelompok pendaki mengikuti urutan perjalanan: rencanakan, siapkan, lalu setelah mendaki. */
@@ -57,6 +60,7 @@ export const DOCK: Record<"admin" | "user", string[]> = {
 const SUB: Record<string, [string, string]> = {
   dashboard: ["Dashboard", "Ringkasan aktivitas dan data terbaru"],
   users: ["Pengguna", "Kelola akun pendaki dan administrator"],
+  "admin-gunung": ["Admin Gunung", "Akun admin per gunung. Setiap admin hanya mengelola gunung yang ditetapkan."],
   gunung: ["Kelola Gunung", "Data gunung, koordinat, kode BMKG, dan peta offline"],
   destinasi: ["Destinasi Gunung", "Pilih gunung tujuan dan lanjutkan ke pemesanan"],
   booking: ["Booking", "Pemesanan tiket pendakian"],

@@ -46,6 +46,7 @@ void main() {
     expect(find.text('Gunung Gede'), findsOneWidget);
     expect(next().onPressed, isNull);
 
+    await t.scrollUntilVisible(find.text('Pilih tanggal'), 200, scrollable: find.byType(Scrollable).last);
     await t.tap(find.text('Pilih tanggal').first);
     await t.pumpAndSettle();
     await t.tap(find.text('OK'));

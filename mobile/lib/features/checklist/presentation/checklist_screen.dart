@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/hb_feedback.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/hb_palette.dart';
 import '../../../shared/widgets/async_body.dart';
@@ -14,9 +16,7 @@ class ChecklistScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.hb;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Checklist Perlengkapan')),
-      body: AsyncBody(
+    return PanelScreen(body: AsyncBody(
         value: ref.watch(myChecklistProvider),
         onRefresh: () async => ref.refresh(myChecklistProvider.future),
         builder: (c) {
@@ -48,7 +48,7 @@ class ChecklistScreen extends ConsumerWidget {
                       try {
                         await ref.read(myChecklistProvider.notifier).toggle(it.id, v ?? false);
                       } on ApiException catch (e) {
-                        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+                        if (context.mounted) toastError(e.message);
                       }
                     },
                   ),

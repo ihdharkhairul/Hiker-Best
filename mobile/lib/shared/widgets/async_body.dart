@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'panel_page.dart';
 import 'skeleton.dart';
 import 'state_views.dart';
 
@@ -14,16 +15,15 @@ class AsyncBody<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => value.when(
         skipLoadingOnRefresh: true,
-        loading: () => loading ?? Skeleton.list(),
+        loading: () => loading ?? PanelList(children: [Skeleton.list()]),
         error: (e, _) => RefreshIndicator(
           onRefresh: onRefresh,
-          child: LayoutBuilder(
-            builder: (_, c) => SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: SizedBox(height: c.maxHeight, child: ErrorState(error: e, onRetry: onRefresh)),
-            ),
-          ),
+          child: PanelList(children: [ErrorState(error: e, onRetry: onRefresh)]),
         ),
-        data: (d) => RefreshIndicator(onRefresh: onRefresh, child: builder(d)),
+        data: (d) {
+          final w = builder(d);
+          // Keadaan kosong dibungkus daftar berpadding supaya tidak menempel ke tepi layar dan tetap bisa ditarik untuk menyegarkan.
+          return RefreshIndicator(onRefresh: onRefresh, child: w is EmptyState ? PanelList(children: [w]) : w);
+        },
       );
 }

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/hb_feedback.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/hb_palette.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../shared/widgets/hb_card.dart';
+import '../../../shared/widgets/segmented_pills.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../auth/presentation/auth_controller.dart';
 
@@ -12,18 +15,8 @@ class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Keluar dari akun?'),
-        content: const Text('Anda perlu masuk lagi untuk memakai aplikasi.'),
-        actions: [
-          TextButton(onPressed: () => c.pop(false), child: const Text('Batal')),
-          TextButton(onPressed: () => c.pop(true), child: const Text('Keluar')),
-        ],
-      ),
-    );
-    if (ok == true) await ref.read(authControllerProvider.notifier).logout();
+    final ok = await hbConfirm(context, title: 'Keluar dari akun?', message: 'Anda perlu masuk lagi untuk memakai aplikasi.', confirmLabel: 'Keluar', danger: true);
+    if (ok) await ref.read(authControllerProvider.notifier).logout();
   }
 
   @override
@@ -32,9 +25,7 @@ class ProfileScreen extends ConsumerWidget {
     final mode = ref.watch(themeControllerProvider);
     final p = context.hb;
     if (user == null) return const SizedBox.shrink();
-    return Scaffold(
-      appBar: AppBar(title: const Text('Akun')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+    return PanelScreen(body: ListView(padding: kListPad, children: [
         HbCard(
           child: Row(children: [
             UserAvatar(name: user.name, photoUrl: user.photoUrl, radius: 32),
@@ -59,11 +50,9 @@ class ProfileScreen extends ConsumerWidget {
         const SizedBox(height: 16),
         Text('Tampilan', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
-        SegmentedButton<HbThemeMode>(
-          showSelectedIcon: false,
-          segments: [for (final m in HbThemeMode.values) ButtonSegment(value: m, label: Text(m.label), icon: Icon(m.icon))],
-          selected: {mode},
-          onSelectionChanged: (s) => ref.read(themeControllerProvider.notifier).set(s.first),
+        SegmentedPills<HbThemeMode>(
+          options: HbThemeMode.values, value: mode, label: (m) => m.label,
+          onChanged: (m) => ref.read(themeControllerProvider.notifier).set(m),
         ),
         const SizedBox(height: 16),
         _Tile(icon: Icons.gavel_outlined, label: 'Syarat dan ketentuan', onTap: () => context.push('/akun/syarat')),

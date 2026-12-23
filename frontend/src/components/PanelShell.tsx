@@ -112,6 +112,7 @@ export default function PanelShell({ role, children }: { role: "admin" | "user";
     if (!ready) return;
     if (!user) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
     else if (user.role !== role) router.replace(user.role === "admin" ? "/admin/dashboard" : "/user/dashboard");
+    else if (role === "admin" && !user.is_super_admin && ADMIN_MENU.some((m) => m.superOnly && (pathname === m.href || pathname.startsWith(m.href + "/")))) router.replace("/admin/dashboard");
   }, [ready, user, role, router, pathname]);
 
   // Sheet menu mobile: tutup dengan Escape
@@ -133,7 +134,8 @@ export default function PanelShell({ role, children }: { role: "admin" | "user";
     );
   }
 
-  const menu = role === "admin" ? ADMIN_MENU : USER_MENU;
+  const isSuper = !!user.is_super_admin;
+  const menu = role === "admin" ? ADMIN_MENU.filter((m) => !m.superOnly || isSuper) : USER_MENU;
   const groups = groupMenu(menu);
   const meta = pageMeta(pathname, role);
   const isActive = (h: string) => pathname === h || (!h.endsWith("/dashboard") && pathname.startsWith(h));
@@ -145,7 +147,7 @@ export default function PanelShell({ role, children }: { role: "admin" | "user";
   const bellHref = role === "admin" ? (pendingBookings === 0 && pendingProofs > 0 ? "/admin/bukti" : "/admin/booking") : "/user/booking";
   const bellLabel = role === "admin" ? `${pending} booking dan bukti menunggu tindakan` : `${pending} booking menunggu persetujuan`;
   const seg = pathname.split("/").filter(Boolean)[1] ?? "dashboard";
-  const roleName = role === "admin" ? "Panel Administrator" : "Panel Pendaki";
+  const roleName = role === "admin" ? (isSuper ? "Panel Super Admin" : "Panel Admin Gunung") : "Panel Pendaki";
 
   /** Jumlah antrean per menu (hanya admin: itulah tugas yang perlu dikerjakan). */
   const countFor = (href: string) => role !== "admin" ? 0 : href === "/admin/booking" ? pendingBookings : href === "/admin/bukti" ? pendingProofs : 0;
@@ -256,7 +258,7 @@ export default function PanelShell({ role, children }: { role: "admin" | "user";
               <motion.div data-lenis-prevent data-hb-nav role="dialog" aria-modal="true" aria-label="Menu panel" initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", stiffness: 320, damping: 34 }}
                 className="hb-panel fixed inset-x-2 z-[90] flex max-h-[85dvh] flex-col overflow-hidden rounded-[var(--hb-r-lg)] border border-[var(--hb-line)] bg-[var(--hb-surface)] shadow-[var(--hb-shadow-2)] lg:hidden" style={{ bottom: "max(0.5rem, env(safe-area-inset-bottom))" }}>
                 <div className="flex items-center justify-between gap-3 border-b border-[var(--hb-line)] px-4 py-3">
-                  <div className="min-w-0 leading-tight"><p className="truncate text-sm font-extrabold">{user.name}</p><p className="hb-mute truncate text-[11px]">{role === "admin" ? "Administrator" : "Pendaki"} &middot; {user.email}</p></div>
+                  <div className="min-w-0 leading-tight"><p className="truncate text-sm font-extrabold">{user.name}</p><p className="hb-mute truncate text-[11px]">{role === "admin" ? (isSuper ? "Super Admin" : "Admin Gunung") : "Pendaki"} &middot; {user.email}</p></div>
                   <button type="button" autoFocus onClick={() => setSheetFor(null)} aria-label="Tutup menu" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--hb-surface-2)]"><X className="h-5 w-5" aria-hidden /></button>
                 </div>
                 <nav aria-label="Semua menu" className="flex-1 overflow-y-auto px-2 pb-3">

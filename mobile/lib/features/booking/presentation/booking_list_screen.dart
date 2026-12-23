@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/panel_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/hb_palette.dart';
@@ -17,31 +18,17 @@ class BookingListScreen extends ConsumerStatefulWidget {
 }
 
 class _State extends ConsumerState<BookingListScreen> {
-  final _scroll = ScrollController();
-
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(() {
-      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 300) ref.read(bookingListProvider.notifier).loadMore();
-    });
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final p = context.hb;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Booking Saya')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/pesan'),
-        icon: const Icon(Icons.add),
-        label: const Text('Pesan izin'),
+    return PanelScreen(
+      bottom: Align(
+        alignment: Alignment.centerRight,
+        child: FloatingActionButton.extended(
+          onPressed: () => context.push('/pesan'),
+          icon: const Icon(Icons.add),
+          label: const Text('Pesan izin'),
+        ),
       ),
       body: AsyncBody(
         value: ref.watch(bookingListProvider),
@@ -53,10 +40,14 @@ class _State extends ConsumerState<BookingListScreen> {
               message: 'Pesan izin pendakian pertamamu.', action: 'Pesan izin', onAction: () => context.push('/pesan'),
             );
           }
-          return ListView.separated(
-            controller: _scroll,
+          return NotificationListener<ScrollNotification>(
+            onNotification: (n) {
+              if (n.metrics.pixels > n.metrics.maxScrollExtent - 300) ref.read(bookingListProvider.notifier).loadMore();
+              return false;
+            },
+            child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+            padding: kListPad,
             itemCount: s.items.length + (s.loadingMore ? 1 : 0),
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (_, i) {
@@ -87,7 +78,7 @@ class _State extends ConsumerState<BookingListScreen> {
                 ]),
               );
             },
-          );
+          ));
         },
       ),
     );

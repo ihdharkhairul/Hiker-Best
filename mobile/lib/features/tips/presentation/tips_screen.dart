@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../core/theme/hb_palette.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/async_body.dart';
@@ -25,9 +26,7 @@ class _State extends ConsumerState<TipsScreen> {
   Widget build(BuildContext context) {
     final p = context.hb;
     final prov = tipsProvider(_cat);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Tips Pendakian')),
-      body: Column(children: [
+    return PanelScreen(body: Column(children: [
         SizedBox(
           height: 48,
           child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4), children: [
@@ -43,7 +42,7 @@ class _State extends ConsumerState<TipsScreen> {
               if (list.isEmpty) return const EmptyState(icon: Icons.menu_book_outlined, title: 'Belum ada artikel', message: 'Belum ada tips di kategori ini.');
               return ListView.separated(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
+                padding: kListPad,
                 itemCount: list.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (_, i) {
@@ -84,17 +83,15 @@ class TipDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.hb;
     final prov = tipDetailProvider(slug);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Artikel')),
-      body: AsyncBody(
+    return PanelScreen(body: AsyncBody(
         value: ref.watch(prov),
         onRefresh: () async => ref.refresh(prov.future),
-        loading: ListView(padding: const EdgeInsets.all(16), children: [Skeleton(height: 28), const SizedBox(height: 12), Skeleton(height: 200, radius: 14), const SizedBox(height: 12), Skeleton(height: 160)]),
+        loading: ListView(padding: kListPad, children: [Skeleton(height: 28), const SizedBox(height: 12), Skeleton(height: 200, radius: 14), const SizedBox(height: 12), Skeleton(height: 160)]),
         builder: (d) {
           final t = d.tip;
           return ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: kListPad,
             children: [
               Align(alignment: Alignment.centerLeft, child: StatusChip(t.category)),
               const SizedBox(height: 8),

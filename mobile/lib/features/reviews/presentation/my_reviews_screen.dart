@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/hb_feedback.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/hb_palette.dart';
 import '../../../core/utils/formatters.dart';
@@ -18,9 +20,14 @@ class MyReviewsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => DefaultTabController(
         length: 2,
-        child: Scaffold(
-          appBar: AppBar(title: const Text('Ulasan'), bottom: const TabBar(tabs: [Tab(text: 'Ulasan saya'), Tab(text: 'Ulasan platform')])),
-          body: const TabBarView(children: [_Mine(), _Platform()]),
+        child: PanelScreen(
+          body: Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: TabBar(tabs: const [Tab(text: 'Ulasan saya'), Tab(text: 'Ulasan platform')]),
+            ),
+            const Expanded(child: TabBarView(children: [_Mine(), _Platform()])),
+          ]),
         ),
       );
 }
@@ -29,20 +36,13 @@ class _Mine extends ConsumerWidget {
   const _Mine();
 
   Future<void> _delete(BuildContext context, WidgetRef ref, Review r) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Hapus ulasan?'),
-        content: const Text('Tindakan ini tidak bisa dibatalkan.'),
-        actions: [TextButton(onPressed: () => Navigator.of(c).pop(false), child: const Text('Batal')), TextButton(onPressed: () => Navigator.of(c).pop(true), child: const Text('Hapus'))],
-      ),
-    );
-    if (ok != true) return;
+    final ok = await hbConfirm(context, title: 'Hapus ulasan?', message: 'Tindakan ini tidak bisa dibatalkan.', confirmLabel: 'Hapus', danger: true);
+    if (!ok) return;
     try {
       await ref.read(reviewRepositoryProvider).delete(r.id);
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ulasan dihapus.')));
+      if (context.mounted) toastSuccess('Ulasan dihapus.');
     } on ApiException catch (e) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      if (context.mounted) toastError(e.message);
     }
   }
 
@@ -57,7 +57,7 @@ class _Mine extends ConsumerWidget {
       onRefresh: () async => ref.refresh(myReviewsProvider.future),
       builder: (d) => ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: kListPad,
         children: [
           Text('Namamu disensor di halaman publik.', style: TextStyle(color: p.mute)),
           const SizedBox(height: 12),
@@ -124,7 +124,7 @@ class _Platform extends ConsumerWidget {
           if (l.items.isEmpty) return const EmptyState(icon: Icons.rate_review_outlined, title: 'Belum ada ulasan platform');
           return ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: kListPad,
             children: [
               RatingSummaryView(l.summary),
               const Divider(height: 28),

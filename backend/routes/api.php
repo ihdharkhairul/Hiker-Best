@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\LiveWeatherController;
 use App\Http\Controllers\Api\OfflineMapController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\ProofFileController;
 use App\Http\Controllers\Api\RewardController;
 use App\Http\Controllers\Api\TipController;
 use App\Http\Controllers\Api\WeatherController;
@@ -39,6 +40,9 @@ Route::prefix('v1')->group(function () {
     Route::get('reviews/platform', [ReviewController::class, 'platform']);
 Route::get('reviews/latest', [ReviewController::class, 'latest']);
     Route::get('certificates/verify/{number}', CertificateVerifyController::class);
+
+    // Foto bukti pendakian (privat): hanya bisa dibuka lewat link bertanda tangan yang diberikan API.
+    Route::get('files/proofs/{name}', ProofFileController::class)->name('proof.file')->middleware('signed:relative')->where('name', '[A-Za-z0-9._-]+');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('auth/me', [AuthController::class, 'me']);
@@ -81,18 +85,10 @@ Route::get('reviews/latest', [ReviewController::class, 'latest']);
         Route::middleware('role:admin')->prefix('admin')->group(function () {
             Route::get('dashboard', A\DashboardController::class);
 
-            Route::get('users', [A\UserController::class, 'index']);
-            Route::post('users', [A\UserController::class, 'store']);
-            Route::get('users/{user}', [A\UserController::class, 'show']);
-            Route::post('users/{user}', [A\UserController::class, 'update']); // POST: multipart (foto)
-            Route::patch('users/{user}/toggle', [A\UserController::class, 'toggle']);
-            Route::delete('users/{user}', [A\UserController::class, 'destroy']);
 
             Route::get('mountains', [A\MountainController::class, 'index']);
-            Route::post('mountains', [A\MountainController::class, 'store']);
             Route::get('mountains/{mountain}', [A\MountainController::class, 'show']);
             Route::post('mountains/{mountain}', [A\MountainController::class, 'update']); // POST: multipart
-            Route::delete('mountains/{mountain}', [A\MountainController::class, 'destroy']);
 
             Route::get('bookings', [A\BookingController::class, 'index']);
             Route::get('bookings/{booking}', [A\BookingController::class, 'show']);
@@ -115,20 +111,42 @@ Route::get('reviews/latest', [ReviewController::class, 'latest']);
             Route::put('weather/{weather}', [A\WeatherController::class, 'update']);
             Route::delete('weather/{weather}', [A\WeatherController::class, 'destroy']);
 
-            Route::get('tips', [A\TipController::class, 'index']);
-            Route::post('tips', [A\TipController::class, 'store']);
-            Route::get('tips/{tip}', [A\TipController::class, 'show']);
-            Route::post('tips/{tip}', [A\TipController::class, 'update']); // POST: multipart (thumbnail)
-            Route::delete('tips/{tip}', [A\TipController::class, 'destroy']);
 
-            Route::get('equipment', [A\EquipmentController::class, 'index']);
-            Route::post('equipment', [A\EquipmentController::class, 'store']);
-            Route::put('equipment/{equipment}', [A\EquipmentController::class, 'update']);
-            Route::delete('equipment/{equipment}', [A\EquipmentController::class, 'destroy']);
 
-            Route::get('checklists', [A\ChecklistController::class, 'index']);
-            Route::post('checklists', [A\ChecklistController::class, 'store']);
-            Route::delete('checklists/{checklist}', [A\ChecklistController::class, 'destroy']);
+
+            // ===== Hanya Super Admin: konten global, data pendaki, tambah/hapus gunung, kelola Admin Gunung =====
+            Route::middleware('super')->group(function () {
+                Route::get('admin-gunung', [A\MountainAdminController::class, 'index']);
+                Route::post('admin-gunung', [A\MountainAdminController::class, 'store']);
+                Route::put('admin-gunung/{admin}', [A\MountainAdminController::class, 'update']);
+                Route::patch('admin-gunung/{admin}/toggle', [A\MountainAdminController::class, 'toggle']);
+                Route::delete('admin-gunung/{admin}', [A\MountainAdminController::class, 'destroy']);
+
+                Route::post('mountains', [A\MountainController::class, 'store']);
+                Route::delete('mountains/{mountain}', [A\MountainController::class, 'destroy']);
+
+                Route::get('users', [A\UserController::class, 'index']);
+                Route::post('users', [A\UserController::class, 'store']);
+                Route::get('users/{user}', [A\UserController::class, 'show']);
+                Route::post('users/{user}', [A\UserController::class, 'update']); // POST: multipart (foto)
+                Route::patch('users/{user}/toggle', [A\UserController::class, 'toggle']);
+                Route::delete('users/{user}', [A\UserController::class, 'destroy']);
+
+                Route::get('tips', [A\TipController::class, 'index']);
+                Route::post('tips', [A\TipController::class, 'store']);
+                Route::get('tips/{tip}', [A\TipController::class, 'show']);
+                Route::post('tips/{tip}', [A\TipController::class, 'update']); // POST: multipart (thumbnail)
+                Route::delete('tips/{tip}', [A\TipController::class, 'destroy']);
+
+                Route::get('equipment', [A\EquipmentController::class, 'index']);
+                Route::post('equipment', [A\EquipmentController::class, 'store']);
+                Route::put('equipment/{equipment}', [A\EquipmentController::class, 'update']);
+                Route::delete('equipment/{equipment}', [A\EquipmentController::class, 'destroy']);
+
+                Route::get('checklists', [A\ChecklistController::class, 'index']);
+                Route::post('checklists', [A\ChecklistController::class, 'store']);
+                Route::delete('checklists/{checklist}', [A\ChecklistController::class, 'destroy']);
+            });
 
             Route::get('reviews', [A\ReviewController::class, 'index']);
             Route::patch('reviews/{review}/toggle', [A\ReviewController::class, 'toggle']);

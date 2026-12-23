@@ -15,6 +15,8 @@ class UserResource extends JsonResource
             'username' => $this->username,
             'email' => $this->email,
             'role' => $this->role,
+            'is_super_admin' => $this->role === 'admin' ? (bool) $this->is_super_admin : false,
+            'mountains' => $this->whenLoaded('managedMountains', fn () => $this->managedMountains->map(fn ($m) => ['id' => $m->id, 'name' => $m->name, 'slug' => $m->slug])->values()),
             'phone' => $this->phone,
             'gender' => $this->gender,
             'birth_date' => $this->birth_date?->format('Y-m-d'),

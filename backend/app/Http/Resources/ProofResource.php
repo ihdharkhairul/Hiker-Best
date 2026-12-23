@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\ProofFile;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -12,8 +13,8 @@ class ProofResource extends JsonResource
         return [
             'id' => $this->id,
             'booking_id' => $this->booking_id,
-            'photo_peak_url' => $this->photo_peak ? asset('storage/proofs/'.$this->photo_peak) : null,
-            'photo_act_url' => $this->photo_act ? asset('storage/proofs/'.$this->photo_act) : null,
+            'photo_peak_url' => ProofFile::url($this->photo_peak),
+            'photo_act_url' => ProofFile::url($this->photo_act),
             'description' => $this->description,
             'status' => $this->status,
             'reject_note' => $this->reject_note,

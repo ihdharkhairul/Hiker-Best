@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/network/api_exception.dart';
+import 'hb_feedback.dart';
 
 /// Mixin untuk layar form: simpan error per kolom dari 422 dan status kirim.
 mixin FormSubmitState<T extends StatefulWidget> on State<T> {
@@ -32,8 +33,7 @@ mixin FormSubmitState<T extends StatefulWidget> on State<T> {
     }
   }
 
-  void toast(String msg) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  void toast(String msg) => toastSuccess(msg);
 }
 
 class FormErrorBanner extends StatelessWidget {

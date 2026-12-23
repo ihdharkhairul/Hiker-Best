@@ -54,7 +54,7 @@ class AuditFixesTest extends TestCase
 
     public function test_admin_menonaktifkan_lewat_form_edit_mengeluarkan_pengguna(): void
     {
-        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+        $admin = tap(User::factory()->create(['role' => 'admin', 'status' => 'active']), fn (User $u) => $u->forceFill(['is_super_admin' => true])->save());
         $user = User::factory()->create(['role' => 'user', 'status' => 'active']);
         $user->createToken('web');
         Sanctum::actingAs($admin);
@@ -65,7 +65,7 @@ class AuditFixesTest extends TestCase
 
     public function test_admin_tidak_bisa_menonaktifkan_akun_sendiri_lewat_form_edit(): void
     {
-        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+        $admin = tap(User::factory()->create(['role' => 'admin', 'status' => 'active']), fn (User $u) => $u->forceFill(['is_super_admin' => true])->save());
         Sanctum::actingAs($admin);
 
         $this->postJson("/api/v1/admin/users/{$admin->id}", ['name' => $admin->name, 'email' => $admin->email, 'status' => 'inactive'])->assertStatus(422);
@@ -110,13 +110,13 @@ class AuditFixesTest extends TestCase
 
     private function rejectedProof(): array
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $m = $this->mountain();
         $user = User::factory()->create(['role' => 'user', 'status' => 'active']);
         Sanctum::actingAs($user);
         $booking = Booking::forceCreate($this->payload($m) + ['user_id' => $user->id, 'booking_code' => 'HBTEST01', 'total_price' => 25000, 'status' => 'ongoing']);
-        Storage::disk('public')->put('proofs/lama1.jpg', 'x');
-        Storage::disk('public')->put('proofs/lama2.jpg', 'x');
+        Storage::disk('local')->put('proofs/lama1.jpg', 'x');
+        Storage::disk('local')->put('proofs/lama2.jpg', 'x');
         $old = HikingProof::forceCreate(['booking_id' => $booking->id, 'user_id' => $user->id, 'photo_peak' => 'lama1.jpg', 'photo_act' => 'lama2.jpg', 'status' => 'rejected']);
 
         return [$booking, $old];
@@ -128,7 +128,7 @@ class AuditFixesTest extends TestCase
 
         $this->postJson("/api/v1/bookings/{$booking->id}/proof", ['photo_peak' => UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')])->assertStatus(422);
         $this->assertNotNull($old->fresh());
-        Storage::disk('public')->assertExists('proofs/lama1.jpg');
+        Storage::disk('local')->assertExists('proofs/lama1.jpg');
     }
 
     public function test_bukti_lama_dan_fotonya_dihapus_setelah_unggah_berhasil(): void
@@ -141,8 +141,8 @@ class AuditFixesTest extends TestCase
         ], ['Accept' => 'application/json'])->assertOk();
 
         $this->assertNull($old->fresh());
-        Storage::disk('public')->assertMissing('proofs/lama1.jpg');
-        Storage::disk('public')->assertMissing('proofs/lama2.jpg');
+        Storage::disk('local')->assertMissing('proofs/lama1.jpg');
+        Storage::disk('local')->assertMissing('proofs/lama2.jpg');
         $this->assertSame(1, $booking->proof()->count());
     }
 

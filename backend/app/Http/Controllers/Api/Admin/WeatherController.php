@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\WeatherRecord;
+use App\Support\AdminScope;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -11,13 +12,15 @@ class WeatherController extends Controller
 {
     public function index(Request $request)
     {
-        return WeatherRecord::with('mountain:id,name,slug')
+        return AdminScope::apply(WeatherRecord::with('mountain:id,name,slug'), $request)
             ->orderByDesc('record_date')->orderByDesc('id')
             ->paginate(min($request->integer('per_page', 20), 100));
     }
 
-    public function show(WeatherRecord $weather)
+    public function show(Request $request, WeatherRecord $weather)
     {
+        AdminScope::authorize($request, $weather->mountain_id);
+
         return $weather->load('mountain:id,name');
     }
 
@@ -28,13 +31,15 @@ class WeatherController extends Controller
 
     public function update(Request $request, WeatherRecord $weather)
     {
+        AdminScope::authorize($request, $weather->mountain_id);
         $weather->update($this->validated($request));
 
         return $weather->fresh();
     }
 
-    public function destroy(WeatherRecord $weather)
+    public function destroy(Request $request, WeatherRecord $weather)
     {
+        AdminScope::authorize($request, $weather->mountain_id);
         $weather->delete();
 
         return response()->noContent();
@@ -52,6 +57,7 @@ class WeatherController extends Controller
             'is_safe' => ['required', 'boolean'],
             'notes' => ['nullable', 'string'],
         ]);
+        AdminScope::authorize($request, (int) $data['mountain_id']);
         $data['wind_speed'] ??= 0;
 
         return $data;

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/hb_feedback.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/hb_palette.dart';
 import '../../../core/utils/formatters.dart';
@@ -114,7 +116,7 @@ class _State extends ConsumerState<BookingWizardScreen> {
           ));
       ref.invalidate(bookingListProvider);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Booking berhasil! Menunggu konfirmasi admin.')));
+      toastSuccess('Booking berhasil! Menunggu konfirmasi admin.');
       context.go('/booking/${b.id}');
     } on ApiException catch (e) {
       setState(() {
@@ -127,9 +129,7 @@ class _State extends ConsumerState<BookingWizardScreen> {
   @override
   Widget build(BuildContext context) {
     final mountains = ref.watch(allMountainsProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Pesan Izin Pendakian')),
-      body: mountains.when(
+    return PanelScreen(banner: false, body: mountains.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ErrorState(error: e, onRetry: () => ref.invalidate(allMountainsProvider)),
         data: (all) {
@@ -145,10 +145,8 @@ class _State extends ConsumerState<BookingWizardScreen> {
                 if (_step == 4 && sel != null) ..._step4(sel),
               ]),
             ),
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            Padding(
+                padding: EdgeInsets.fromLTRB(16, 8, 16, MediaQuery.of(context).padding.bottom + 90),
                 child: Row(children: [
                   Expanded(
                     child: OutlinedButton(
@@ -170,7 +168,6 @@ class _State extends ConsumerState<BookingWizardScreen> {
                   ),
                 ]),
               ),
-            ),
           ]);
         },
       ),

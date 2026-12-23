@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../core/theme/hb_palette.dart';
 import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/hb_button.dart';
@@ -91,9 +92,7 @@ class _State extends ConsumerState<ProofUploadScreen> with FormSubmitState {
             ),
           ),
         );
-    return Scaffold(
-      appBar: AppBar(title: const Text('Unggah Bukti Pendakian')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+    return PanelScreen(body: ListView(padding: kListPad, children: [
         Text('Dua foto wajib: di puncak dan saat beraktivitas. Maksimal 5 MB per foto. Setelah admin memverifikasi, sertifikat terbit otomatis.', style: TextStyle(color: p.mute, height: 1.4)),
         const SizedBox(height: 16),
         FormErrorBanner(formError ?? err('photo_peak') ?? err('photo_act')),

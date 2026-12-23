@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../core/theme/hb_palette.dart';
 import '../../../shared/widgets/hb_card.dart';
 
@@ -33,9 +34,7 @@ class TermsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.hb;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Syarat dan Ketentuan')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+    return PanelScreen(body: ListView(padding: kListPad, children: [
         for (final (icon, title, text) in _rules)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
