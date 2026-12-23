@@ -112,7 +112,8 @@ class ImportLegacy extends Command
 
         foreach (['mountains', 'tips', 'proofs', 'profiles'] as $folder) {
             foreach (glob("{$base}/{$folder}/*.*") ?: [] as $file) {
-                Storage::disk('public')->put("{$folder}/".basename($file), file_get_contents($file));
+                // Bukti pendakian masuk storage privat, folder lain tetap publik.
+                Storage::disk($folder === 'proofs' ? 'local' : 'public')->put("{$folder}/".basename($file), file_get_contents($file));
             }
         }
         $this->info('gambar OK');

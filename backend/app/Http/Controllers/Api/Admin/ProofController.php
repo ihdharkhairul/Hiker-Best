@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ProofResource;
 use App\Models\HikingProof;
 use App\Services\CertificateService;
+use App\Support\AdminScope;
 use App\Support\Activity;
 use Illuminate\Http\Request;
 
@@ -17,19 +18,23 @@ class ProofController extends Controller
     {
         return ProofResource::collection(
             HikingProof::with(self::WITH)
+                ->whereHas('booking', fn ($b) => AdminScope::apply($b, $request))
                 ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
                 ->latest()->paginate(min($request->integer('per_page', 15), 100))
         );
     }
 
-    public function show(HikingProof $proof)
+    public function show(Request $request, HikingProof $proof)
     {
+        AdminScope::authorize($request, $proof->booking->mountain_id);
+
         return new ProofResource($proof->load(self::WITH));
     }
 
     /** Setujui bukti → booking selesai → sertifikat diterbitkan (jika belum ada). */
     public function approve(Request $request, HikingProof $proof, CertificateService $certificates)
     {
+        AdminScope::authorize($request, $proof->booking->mountain_id);
         abort_unless($proof->status === 'pending', 422, 'Bukti ini sudah diproses.');
         $proof->update(['status' => 'approved', 'verified_by' => $request->user()->id, 'verified_at' => now()]);
 
@@ -46,6 +51,7 @@ class ProofController extends Controller
 
     public function reject(Request $request, HikingProof $proof)
     {
+        AdminScope::authorize($request, $proof->booking->mountain_id);
         abort_unless($proof->status === 'pending', 422, 'Bukti ini sudah diproses.');
         $note = $request->validate(['reject_note' => ['nullable', 'string']])['reject_note'] ?? null;
 

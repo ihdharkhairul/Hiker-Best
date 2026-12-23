@@ -23,6 +23,11 @@ class Mountain extends Model
         return $this->hasMany(MountainImage::class)->orderBy('sort_order');
     }
 
+    public function admins()
+    {
+        return $this->belongsToMany(User::class, 'mountain_admins')->withTimestamps();
+    }
+
     public function bookings()
     {
         return $this->hasMany(Booking::class);

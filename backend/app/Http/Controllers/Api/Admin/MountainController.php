@@ -7,6 +7,7 @@ use App\Http\Requests\MountainRequest;
 use App\Http\Resources\MountainResource;
 use App\Models\Mountain;
 use App\Support\Activity;
+use App\Support\AdminScope;
 use App\Support\Slug;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -16,13 +17,15 @@ class MountainController extends Controller
     public function index(Request $request)
     {
         return MountainResource::collection(
-            Mountain::query()->withRating()->search($request->query('q'))->orderBy('name')
+            AdminScope::apply(Mountain::query(), $request, 'mountains.id')->withRating()->search($request->query('q'))->orderBy('name')
                 ->paginate(min($request->integer('per_page', 15), 100))
         );
     }
 
-    public function show(Mountain $mountain)
+    public function show(Request $request, Mountain $mountain)
     {
+        AdminScope::authorize($request, $mountain->id);
+
         return new MountainResource(Mountain::withRating()->with('images')->findOrFail($mountain->id));
     }
 
@@ -39,6 +42,7 @@ class MountainController extends Controller
 
     public function update(MountainRequest $request, Mountain $mountain)
     {
+        AdminScope::authorize($request, $mountain->id);
         $data = $this->payload($request, $mountain);
         if (isset($data['thumbnail']) && $mountain->thumbnail && ! str_starts_with($mountain->thumbnail, 'http')) {
             Storage::disk('public')->delete('mountains/'.$mountain->thumbnail);

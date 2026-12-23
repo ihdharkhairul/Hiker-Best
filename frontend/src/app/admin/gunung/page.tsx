@@ -5,14 +5,18 @@ import { Eye } from "lucide-react";
 import AdminCrud from "@/components/panel/AdminCrud";
 import type { Mountain } from "@/lib/types";
 import { rupiah } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 
 const STATUS: Record<string, [string, string]> = { open: ["Buka", "hb-tone-emerald"], closed: ["Tutup", "hb-tone-rose"], maintenance: ["Perawatan", "hb-tone-amber"] };
 const yes = (ok: boolean, label: string) => <span className={`${ok ? "hb-tone-emerald" : "hb-tone-rose"} hb-chip rounded-full px-2 py-0.5 text-[10px] font-bold`}>{label} {ok ? "ada" : "belum"}</span>;
 
 export default function AdminMountainsPage() {
+  const { user } = useAuth();
+  const isSuper = !!user?.is_super_admin;
   return (
     <AdminCrud<Mountain>
-      title="Kelola Gunung" sub="Data gunung, koordinat peta, kode wilayah BMKG untuk cuaca, dan berkas peta offline." noun="gunung" path="/admin/mountains" searchable update="post"
+      canCreate={isSuper} canDelete={isSuper}
+      title="Kelola Gunung" sub={isSuper ? "Data gunung, koordinat peta, kode wilayah BMKG untuk cuaca, dan berkas peta offline." : "Gunung yang kamu kelola. Menambah atau menghapus gunung hanya bisa dilakukan Super Admin."} noun="gunung" path="/admin/mountains" searchable update="post"
       defaults={{ difficulty: "Sedang", status: "open", quota: 100, ticket_price: 0, is_featured: false }}
       toValues={(r) => ({ ...(r as unknown as Record<string, unknown>), trails: (r.trails ?? []).join(", "), latitude: r.latitude ?? "", longitude: r.longitude ?? "", bmkg_adm4: r.bmkg_adm4 ?? "", weather_area: r.weather_area ?? "", thumbnail: undefined, offline_map: undefined, gallery: undefined })}
       cols={[

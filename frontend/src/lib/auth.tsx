@@ -9,6 +9,9 @@ export interface AuthUser {
   username: string | null;
   email: string;
   role: "admin" | "user";
+  /** Hanya untuk role admin: true = Super Admin, false = Admin Gunung (terbatas pada `mountains`). */
+  is_super_admin?: boolean;
+  mountains?: { id: number; name: string; slug: string }[];
   phone?: string | null;
   photo_url?: string | null;
 }
