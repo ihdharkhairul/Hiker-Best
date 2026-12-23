@@ -11,7 +11,7 @@ import { Field, Modal, Pager, allErrors, areaCls, btnGhost, btnPrimary, inputCls
 
 export interface FieldDef {
   key: string; label: string; req?: boolean; hint?: string; half?: boolean; step?: string; nullable?: boolean;
-  type?: "text" | "number" | "select" | "textarea" | "checkbox" | "file" | "files" | "date" | "email" | "password" | "tel";
+  type?: "text" | "number" | "select" | "textarea" | "checkbox" | "file" | "files" | "date" | "email" | "password" | "tel" | "multicheck";
   options?: (string | { v: string; l: string })[];
 }
 export interface Col<T> { label: string; cell: (r: T) => React.ReactNode }
@@ -126,6 +126,16 @@ export default function AdminCrud<T extends { id: number }>(p: Props<T>) {
               let input: React.ReactNode;
               if (f.type === "textarea") input = <textarea className={areaCls} value={String(v ?? "")} onChange={(e) => set(f.key, e.target.value)} />;
               else if (f.type === "select") input = <select className={inputCls} value={String(v ?? "")} onChange={(e) => set(f.key, e.target.value)}>{f.options?.map((o) => typeof o === "string" ? <option key={o}>{o}</option> : <option key={o.v} value={o.v}>{o.l}</option>)}</select>;
+              else if (f.type === "multicheck") {
+                const picked = (Array.isArray(v) ? v : []).map(String);
+                input = (
+                  <div role="group" aria-label={f.label} className="grid max-h-56 gap-1 overflow-y-auto rounded-[var(--hb-r-md)] border border-[var(--hb-line)] p-2 sm:grid-cols-2">
+                    {(f.options ?? []).map((o) => { const ov = typeof o === "string" ? o : o.v; const ol = typeof o === "string" ? o : o.l; const on = picked.includes(ov); return (
+                      <label key={ov} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm hover:bg-[var(--hb-surface-2)]"><input type="checkbox" className="checkbox checkbox-sm" checked={on} onChange={() => set(f.key, on ? picked.filter((x) => x !== ov) : [...picked, ov])} /><span>{ol}</span></label>
+                    ); })}
+                  </div>
+                );
+              }
               else if (f.type === "checkbox") input = <span className="flex h-11 items-center gap-2"><input type="checkbox" className="checkbox" checked={!!v} onChange={(e) => set(f.key, e.target.checked)} /><span className="text-sm">{f.hint ?? "Aktif"}</span></span>;
               else if (f.type === "file" || f.type === "files") input = <input type="file" multiple={f.type === "files"} accept={f.key === "offline_map" ? ".pdf,.jpg,.jpeg,.png,.webp,.gpx,.geojson" : "image/*"} className="file-input file-input-bordered w-full rounded-[var(--hb-r-md)]" onChange={(e) => set(f.key, f.type === "files" ? Array.from(e.target.files ?? []) : e.target.files?.[0])} />;
               else input = <input type={f.type ?? "text"} step={f.step} className={inputCls} value={String(v ?? "")} onChange={(e) => set(f.key, e.target.value)} required={f.req && !form.id} />;

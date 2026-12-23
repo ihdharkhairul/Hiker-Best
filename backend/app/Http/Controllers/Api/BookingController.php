@@ -8,6 +8,7 @@ use App\Http\Resources\BookingResource;
 use App\Models\Booking;
 use App\Models\HikingProof;
 use App\Services\BookingService;
+use App\Support\ProofFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -68,15 +69,15 @@ class BookingController extends Controller
 
         // Bukti lama yang ditolak baru dihapus (beserta fotonya) setelah file baru lolos validasi.
         foreach ($booking->proof()->where('status', 'rejected')->get() as $old) {
-            Storage::disk('public')->delete(['proofs/'.$old->photo_peak, 'proofs/'.$old->photo_act]);
+            Storage::disk(ProofFile::DISK)->delete([ProofFile::DIR.'/'.$old->photo_peak, ProofFile::DIR.'/'.$old->photo_act]);
             $old->delete();
         }
 
         HikingProof::create([
             'booking_id' => $booking->id,
             'user_id' => $request->user()->id,
-            'photo_peak' => basename($request->file('photo_peak')->store('proofs', 'public')),
-            'photo_act' => basename($request->file('photo_act')->store('proofs', 'public')),
+            'photo_peak' => basename($request->file('photo_peak')->store(ProofFile::DIR, ProofFile::DISK)),
+            'photo_act' => basename($request->file('photo_act')->store(ProofFile::DIR, ProofFile::DISK)),
             'description' => $request->input('description'),
         ]);
 

@@ -46,13 +46,19 @@ class AuthController extends Controller
 
         return response()->json([
             'token' => $user->createToken('web')->plainTextToken,
-            'user' => (new UserResource($user))->resolve(),
+            'user' => (new UserResource($this->withScope($user)))->resolve(),
         ]);
     }
 
     public function me(Request $request): array
     {
-        return (new UserResource($request->user()))->resolve();
+        return (new UserResource($this->withScope($request->user())))->resolve();
+    }
+
+    /** Admin: sertakan daftar gunung yang dikelola supaya frontend bisa menampilkan lingkup aksesnya. */
+    private function withScope(User $user): User
+    {
+        return $user->role === 'admin' ? $user->load('managedMountains') : $user;
     }
 
     public function logout(Request $request): JsonResponse

@@ -57,6 +57,9 @@ return [
     /* Alamat frontend Next.js; dipakai untuk link reset kata sandi di email. */
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
 
+    /* Sandi awal akun Admin Gunung dari seeder (database/seeders/MountainAdminSeeder.php). Isi di .env, jangan di kode. */
+    'admin_default_password' => env('ADMIN_DEFAULT_PASSWORD'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

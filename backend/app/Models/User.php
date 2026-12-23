@@ -21,6 +21,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
             'birth_date' => 'date',
+            'is_super_admin' => 'boolean',
             'password' => 'hashed',
         ];
     }
@@ -33,6 +34,27 @@ class User extends Authenticatable
     public function certificates()
     {
         return $this->hasMany(Certificate::class);
+    }
+
+    /** Gunung yang dikelola Admin Gunung. is_super_admin sengaja tidak masuk $fillable (tidak boleh diisi dari request). */
+    public function managedMountains()
+    {
+        return $this->belongsToMany(Mountain::class, 'mountain_admins')->withTimestamps()->orderBy('mountains.name');
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'admin' && $this->is_super_admin;
+    }
+
+    /** @return array<int>|null null = semua gunung (Super Admin); array = hanya gunung ini (Admin Gunung, bisa kosong). */
+    public function managedMountainIds(): ?array
+    {
+        if ($this->isSuperAdmin()) {
+            return null;
+        }
+
+        return $this->managedMountains()->pluck('mountains.id')->map(fn ($id) => (int) $id)->all();
     }
 
     public function isAdmin(): bool
