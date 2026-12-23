@@ -43,6 +43,7 @@ class ErrorState extends StatelessWidget {
   }
 }
 
+/// Kotak kosong/gagal bergaris putus, padanan komponen Empty di web.
 class _Centered extends StatelessWidget {
   const _Centered({required this.icon, required this.title, this.message, this.action, this.onAction});
   final IconData icon;
@@ -53,29 +54,49 @@ class _Centered extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.hb;
-    return Center(
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(32),
+    return CustomPaint(
+      painter: _DashedBorder(p.line),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
-            width: 72, height: 72,
+            width: 44, height: 44,
             decoration: BoxDecoration(color: p.surface2, shape: BoxShape.circle),
-            child: Icon(icon, size: 34, color: p.forest),
+            child: Icon(icon, size: 22, color: p.mute),
           ),
-          const SizedBox(height: 16),
-          Text(title, textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 10),
+          Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
           if (message != null) ...[
-            const SizedBox(height: 6),
-            Text(message!, textAlign: TextAlign.center, style: TextStyle(color: p.mute, height: 1.4)),
+            const SizedBox(height: 4),
+            Text(message!, textAlign: TextAlign.center, style: TextStyle(color: p.mute, height: 1.4, fontSize: 14, fontWeight: FontWeight.w500)),
           ],
           if (action != null) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: 14),
             FilledButton(onPressed: onAction, child: Text(action!)),
           ],
         ]),
       ),
     );
   }
+}
+
+class _DashedBorder extends CustomPainter {
+  _DashedBorder(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(14)));
+    final paint = Paint()..color = color..style = PaintingStyle.stroke..strokeWidth = 1.2;
+    for (final m in path.computeMetrics()) {
+      var d = 0.0;
+      while (d < m.length) {
+        canvas.drawPath(m.extractPath(d, d + 5), paint);
+        d += 9;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedBorder old) => old.color != color;
 }

@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../core/theme/hb_palette.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/state_views.dart';
@@ -57,9 +58,7 @@ class _State extends ConsumerState<MountainMapScreen> {
   Widget build(BuildContext context) {
     final p = context.hb;
     final async = ref.watch(allMountainsProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Peta Gunung')),
-      body: async.when(
+    return PanelScreen(body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ErrorState(error: e, onRetry: () => ref.invalidate(allMountainsProvider)),
         data: (all) {

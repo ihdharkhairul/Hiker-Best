@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/hb_feedback.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../core/theme/hb_palette.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/async_body.dart';
@@ -17,9 +19,7 @@ class CertificatesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.hb;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Sertifikat')),
-      body: AsyncBody(
+    return PanelScreen(body: AsyncBody(
         value: ref.watch(certificatesProvider),
         onRefresh: () async => ref.refresh(certificatesProvider.future),
         builder: (list) {
@@ -28,7 +28,7 @@ class CertificatesScreen extends ConsumerWidget {
           }
           return ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: kListPad,
             itemCount: list.length,
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (_, i) {
@@ -63,15 +63,13 @@ class CertificateDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.hb;
     final prov = certificateDetailProvider(id);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Sertifikat Summit')),
-      body: AsyncBody(
+    return PanelScreen(body: AsyncBody(
         value: ref.watch(prov),
         onRefresh: () async => ref.refresh(prov.future),
-        loading: ListView(padding: const EdgeInsets.all(16), children: [Skeleton(height: 320, radius: 16)]),
+        loading: ListView(padding: kListPad, children: [Skeleton(height: 320, radius: 16)]),
         builder: (c) => ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: kListPad,
           children: [
             Container(
               padding: const EdgeInsets.all(24),
@@ -104,7 +102,7 @@ class CertificateDetailScreen extends ConsumerWidget {
               label: const Text('Salin nomor sertifikat'),
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: c.number));
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Nomor sertifikat disalin.')));
+                toastSuccess('Nomor sertifikat disalin.');
               },
             ),
             const SizedBox(height: 8),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../core/theme/hb_palette.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/async_body.dart';
@@ -25,15 +26,13 @@ class DestinationDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final prov = mountainDetailProvider(slug);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Detail Gunung')),
-      body: AsyncBody(
+    return PanelScreen(body: AsyncBody(
         value: ref.watch(prov),
         onRefresh: () async => ref.refresh(prov.future),
-        loading: ListView(padding: const EdgeInsets.all(16), children: [Skeleton(height: 220, radius: 14), const SizedBox(height: 16), Skeleton(height: 28, width: 200), const SizedBox(height: 12), Skeleton(height: 120, radius: 14)]),
+        loading: ListView(padding: kListPad, children: [Skeleton(height: 220, radius: 14), const SizedBox(height: 16), Skeleton(height: 28, width: 200), const SizedBox(height: 12), Skeleton(height: 120, radius: 14)]),
         builder: (d) => _Body(d),
       ),
-      bottomNavigationBar: ref.watch(prov).value?.mountain.isOpen == true
+      bottom: ref.watch(prov).value?.mountain.isOpen == true
           ? SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12), child: HbButton(label: 'Pesan izin pendakian', icon: Icons.confirmation_number_outlined, onPressed: () => context.push('/pesan?gunung=$slug'))))
           : null,
     );

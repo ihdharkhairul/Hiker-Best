@@ -11,7 +11,11 @@ import 'shared/widgets/connectivity_banner.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('id_ID');
-  runApp(const ProviderScope(retry: noAutoRetry, child: HikerBestApp()));
+  // Kunci berubah saat pengguna menekan "Muat ulang" di alert jaringan: semua data dimuat ulang.
+  runApp(ValueListenableBuilder<int>(
+    valueListenable: appReloadKey,
+    builder: (_, k, _) => ProviderScope(key: ValueKey(k), retry: noAutoRetry, child: const HikerBestApp()),
+  ));
 }
 
 class HikerBestApp extends ConsumerWidget {

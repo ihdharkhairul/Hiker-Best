@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../core/network/providers.dart';
 import '../../../core/theme/hb_palette.dart';
 import '../../../core/utils/formatters.dart';
@@ -36,9 +37,7 @@ class HistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.hb;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Riwayat Pendakian')),
-      body: AsyncBody(
+    return PanelScreen(body: AsyncBody(
         value: ref.watch(historyProvider),
         onRefresh: () async => ref.refresh(historyProvider.future),
         builder: (list) {
@@ -47,7 +46,7 @@ class HistoryScreen extends ConsumerWidget {
           }
           return ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: kListPad,
             itemCount: list.length,
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (_, i) {

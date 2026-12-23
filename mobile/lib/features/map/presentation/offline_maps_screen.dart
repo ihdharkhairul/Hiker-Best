@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/hb_feedback.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../shared/widgets/panel_page.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
@@ -40,9 +42,7 @@ class OfflineMapsScreen extends ConsumerWidget {
   const OfflineMapsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-        appBar: AppBar(title: const Text('Peta Offline')),
-        body: AsyncBody(
+  Widget build(BuildContext context, WidgetRef ref) => PanelScreen(body: AsyncBody(
           value: ref.watch(offlineEligibleProvider),
           onRefresh: () async => ref.refresh(offlineEligibleProvider.future),
           builder: (list) {
@@ -51,7 +51,7 @@ class OfflineMapsScreen extends ConsumerWidget {
             }
             return ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
+              padding: kListPad,
               itemCount: list.length + 1,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (_, i) => i == 0
@@ -75,7 +75,7 @@ class _ItemState extends ConsumerState<_Item> {
 
   Future<void> _download(OfflineMap m) async {
     final ok = await launchUrl(Uri.parse(m.url!), mode: LaunchMode.externalApplication);
-    if (!ok && mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Tidak dapat membuka tautan peta.')));
+    if (!ok && mounted) toastError('Tidak dapat membuka tautan peta.');
   }
 
   @override
