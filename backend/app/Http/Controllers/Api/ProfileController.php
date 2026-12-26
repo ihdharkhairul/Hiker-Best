@@ -60,6 +60,9 @@ class ProfileController extends Controller
         }
 
         $user->update(['password' => $data['new_password']]);
+        // Perangkat lain ikut keluar; perangkat yang sedang dipakai tetap masuk.
+        $currentId = data_get($request->user()->currentAccessToken(), 'id');
+        $user->tokens()->when($currentId, fn ($q) => $q->where('id', '!=', $currentId))->delete();
 
         return ['message' => 'Password berhasil diubah.'];
     }

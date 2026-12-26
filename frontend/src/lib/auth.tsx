@@ -13,6 +13,8 @@ export interface AuthUser {
   is_super_admin?: boolean;
   mountains?: { id: number; name: string; slug: string }[];
   phone?: string | null;
+  gender?: "L" | "P" | null;
+  birth_date?: string | null;
   photo_url?: string | null;
 }
 

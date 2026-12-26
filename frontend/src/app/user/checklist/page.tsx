@@ -67,7 +67,7 @@ export default function UserChecklistPage() {
               {list.map((i) => (
                 <label key={i.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-[var(--hb-r-md)] px-2 text-sm hover:bg-[var(--hb-surface-2)]">
                   <input type="checkbox" className="checkbox checkbox-sm" checked={checked(i.id)} disabled={busy === i.id} onChange={() => void toggle(i)} />
-                  <span className={checked(i.id) ? "hb-mute line-through" : ""}>{i.item}{i.is_required && <span className="sr-only"> (wajib)</span>}</span>
+                  <span className={checked(i.id) ? "hb-mute line-through" : ""}>{i.item}</span>{i.is_required && <span className="hb-tone-amber hb-chip ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold">Wajib</span>}
                 </label>
               ))}
             </fieldset>

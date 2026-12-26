@@ -118,7 +118,6 @@ class ReviewController extends Controller
             'rating' => $data['rating'],
             'title' => $data['title'] ?? null,
             'body' => $data['body'],
-            'photos' => $this->storePhotos($request) ?: null,
         ];
 
         if ($data['type'] === 'mountain') {
@@ -135,6 +134,8 @@ class ReviewController extends Controller
             );
         }
 
+        // Foto disimpan setelah semua pemeriksaan lolos, supaya penolakan tidak meninggalkan berkas yatim.
+        $attrs['photos'] = $this->storePhotos($request) ?: null;
         $review = Review::create($attrs);
         Activity::log($request, 'create_review', 'reviews', "Ulasan {$review->type} ID:{$review->id}");
 

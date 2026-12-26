@@ -23,7 +23,12 @@ export default function UploadBuktiPage() {
     try { await api(`/bookings/${id}/proof`, { method: "POST", form: toForm({ photo_peak: peak, photo_act: act, description: desc }) }); router.replace(`/user/booking/${id}`); }
     catch (e) { setErr(allErrors(e)); setBusy(false); }
   }
-  const pick = (set: (f: File | null) => void) => (e: React.ChangeEvent<HTMLInputElement>) => set(e.target.files?.[0] ?? null);
+  const pick = (set: (f: File | null) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0] ?? null;
+    if (f && f.size > 5 * 1024 * 1024) { setErr("Ukuran foto maksimal 5 MB."); e.target.value = ""; set(null); return; }
+    if (f && !f.type.startsWith("image/")) { setErr("Berkas harus berupa foto."); e.target.value = ""; set(null); return; }
+    setErr(null); set(f);
+  };
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">

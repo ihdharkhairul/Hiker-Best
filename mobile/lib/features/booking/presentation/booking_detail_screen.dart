@@ -137,6 +137,10 @@ class _State extends ConsumerState<BookingDetailScreen> {
           HbButton(label: b.proof?.status == 'rejected' ? 'Unggah ulang bukti' : 'Unggah bukti pendakian', icon: Icons.photo_camera_outlined, onPressed: () => context.push('/booking/${b.id}/bukti')),
           const SizedBox(height: 8),
         ],
+        if (const {'approved', 'ongoing', 'completed'}.contains(b.status)) ...[
+          HbButton(label: 'Peta offline', icon: Icons.map_outlined, outlined: true, onPressed: () => context.push('/persiapan/peta-offline')),
+          const SizedBox(height: 8),
+        ],
         if (b.certificateId != null) ...[
           HbButton(label: 'Lihat sertifikat ${b.certificateNumber ?? ''}', icon: Icons.workspace_premium_outlined, outlined: true, onPressed: () => context.push('/akun/sertifikat/${b.certificateId}')),
           const SizedBox(height: 8),

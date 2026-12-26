@@ -57,10 +57,22 @@ MAIL_USERNAME=...
 MAIL_PASSWORD=...    # isi hanya di server, jangan di repo
 MAIL_FROM_ADDRESS="hikerbest@gmail.com"
 ```
+Tambahan `.env` yang wajib untuk fitur Admin Gunung, CORS, dan foto bukti privat:
+```
+CORS_ALLOWED_ORIGINS=        # kosong bila web dan API satu domain; isi alamat web lain bila ada (pisah koma)
+ADMIN_DEFAULT_PASSWORD=      # sandi awal semua akun admin<namagunung>@hikerbest.id (isi sandi kuat, lalu minta tiap admin menggantinya)
+```
+- `FRONTEND_URL` harus sama persis dengan alamat web (termasuk https), karena CORS hanya mengizinkan alamat itu.
+- Migrasi menjadikan semua admin yang sudah ada sebagai **Super Admin**. Akun Admin Gunung dibuat oleh seeder di atas (aman dijalankan berulang, tidak mengubah sandi akun yang sudah ada).
+- Foto bukti pendakian disimpan privat di `storage/app/private/proofs` dan hanya terbuka lewat link bertanda tangan (berlaku 2 jam). Folder itu harus ikut dicadangkan dan bisa ditulis `www-data`.
+- Backend mempercayai proxy (Cloudflare/Nginx) lewat `X-Forwarded-*`, jadi batas percobaan login/registrasi berlaku per pengunjung dan URL foto berskema https.
+
 `APP_URL` wajib alamat publik HTTPS karena URL foto gunung dan foto profil dibentuk darinya (aplikasi mobile ikut memakainya).
 ```bash
 php artisan migrate --force
 php artisan storage:link
+php artisan files:privatize-proofs      # hanya bila ada foto bukti lama di storage/app/public/proofs
+php artisan db:seed --class=MountainAdminSeeder   # satu akun Admin Gunung per gunung (lihat di bawah)
 php artisan config:cache && php artisan route:cache
 sudo chown -R www-data:www-data storage bootstrap/cache
 ```
@@ -122,11 +134,12 @@ flutter build apk --release --dart-define=API_BASE_URL=https://api.domainmu.com/
 - Firewall: `sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable` (port 3306 dan 3000 tidak dibuka ke luar).
 - Cadangkan database rutin: `mysqldump hikerbest | gzip > backup-$(date +%F).sql.gz` lewat cron.
 - Akun admin sebaiknya ditolak di aplikasi mobile; saat ini penolakan dilakukan di sisi aplikasi. Penolakan di sisi server belum dibuat (perlu perubahan backend dan izin Anda).
+- Setelah seeder, minta tiap Admin Gunung mengganti sandi awal. Super Admin bisa menonaktifkan atau mengganti sandi mereka dari menu **Admin Gunung**.
 
 ## 9. Pembaruan berikutnya
 ```bash
 cd /var/www/hikerbest && git pull
-cd backend && composer install --no-dev -o && php artisan migrate --force && php artisan config:cache && php artisan route:cache
+cd backend && composer install --no-dev -o && php artisan migrate --force && php artisan files:privatize-proofs && php artisan config:cache && php artisan route:cache
 cd ../frontend && npm ci && npm run build && pm2 restart hikerbest-web
 ```
 
