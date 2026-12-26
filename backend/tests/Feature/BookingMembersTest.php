@@ -70,9 +70,11 @@ class BookingMembersTest extends TestCase
             ->assertStatus(422)->assertJsonValidationErrors('members.1.nik');
     }
 
-    public function test_booking_lama_tanpa_anggota_tetap_berhasil(): void
+    public function test_booking_satu_peserta_tanpa_anggota_berhasil_tapi_rombongan_wajib_isi_anggota(): void
     {
         [, $payload] = $this->setUpBooking();
+        $this->postJson('/api/v1/bookings', $payload)->assertStatus(422)->assertJsonValidationErrors('members'); // 3 peserta tanpa data anggota
+        $payload['participants'] = 1;
         $res = $this->postJson('/api/v1/bookings', $payload)->assertCreated();
         $this->getJson('/api/v1/bookings/'.$res->json('data.id'))->assertOk()->assertJsonPath('data.members', []);
     }

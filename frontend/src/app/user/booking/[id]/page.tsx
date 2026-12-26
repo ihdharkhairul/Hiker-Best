@@ -28,11 +28,13 @@ export default function UserBookingDetailPage() {
 
   if (loading) return <Skeleton className="h-96" />;
   if (error || !b) return <Card><Empty kind={error ? "error" : "empty"} text={error ?? "Booking tidak ditemukan."} action={<Link href="/user/booking" className="hb-btn hb-btn-ghost">Kembali ke Booking Saya</Link>} /></Card>;
+  const PAY: Record<string, string> = { qris: "QRIS", transfer_bank: "Transfer bank", ewallet: "E-wallet", tunai: "Tunai di pos" };
+  const PROOF: Record<string, [string, string]> = { approved: ["Terverifikasi", "hb-tone-emerald"], rejected: ["Ditolak", "hb-tone-rose"], pending: ["Menunggu verifikasi", "hb-tone-amber"] };
   const canProof = (b.status === "approved" || b.status === "ongoing") && (!b.proof || b.proof.status === "rejected");
   const rows: [string, string][] = [
     ["Kode booking", b.booking_code], ["Gunung", b.mountain?.name ?? "-"], ["Jenis", b.hiking_type === "camp" ? "Camp" : "Tektok"], ["Jalur", b.trail ?? "-"],
     ["Tanggal", b.hike_end_date ? `${formatDate(b.hike_date)} s/d ${formatDate(b.hike_end_date)}` : formatDate(b.hike_date)], ["Peserta", `${b.participants} orang`],
-    ["Pendaki utama", `${b.full_name} (${b.phone})`], ["Kontak darurat", `${b.emergency_name} (${b.emergency_phone})`], ["Pembayaran", b.payment_method.replace("_", " ")], ["Total", rupiah(b.total_price)],
+    ["Pendaki utama", `${b.full_name} (${b.phone})`], ["Kontak darurat", `${b.emergency_name} (${b.emergency_phone})`], ["Pembayaran", PAY[b.payment_method] ?? b.payment_method], ["Total", rupiah(b.total_price)],
   ];
 
   return (
@@ -45,6 +47,22 @@ export default function UserBookingDetailPage() {
       </Card>
       <Card title="Rincian"><dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">{rows.map(([k, v]) => <div key={k} className="flex justify-between gap-4 border-b border-[var(--p-card-b)] py-1.5"><dt className="hb-mute">{k}</dt><dd className="text-right font-bold">{v}</dd></div>)}</dl></Card>
       {(b.members?.length ?? 0) > 0 && <Card title="Anggota rombongan" sub={`Peserta 1 adalah ${b.full_name} (ketua).`}><MemberList members={b.members ?? []} /></Card>}
+      {b.proof && (
+        <Card title="Bukti pendakian" action={<span className={`${(PROOF[b.proof.status] ?? PROOF.pending)[1]} hb-chip inline-flex rounded-[var(--hb-r-sm)] px-2 py-0.5 text-[11px] font-bold`}>{(PROOF[b.proof.status] ?? PROOF.pending)[0]}</span>}>
+          <div className="grid grid-cols-2 gap-3">
+            {[["Foto di puncak", b.proof.photo_peak_url], ["Foto aktivitas", b.proof.photo_act_url]].map(([label, src]) => (
+              <figure key={label}>
+                {src
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={src} alt={label ?? ""} loading="lazy" className="h-40 w-full rounded-[var(--hb-r-md)] object-cover sm:h-56" />
+                  : <div className="hb-mute flex h-40 items-center justify-center rounded-[var(--hb-r-md)] bg-[var(--hb-surface-2)] text-xs sm:h-56">Foto tidak tersedia</div>}
+                <figcaption className="hb-mute mt-1 text-[11px] font-semibold">{label}</figcaption>
+              </figure>
+            ))}
+          </div>
+          {b.proof.description && <p className="mt-3 whitespace-pre-line text-sm">{b.proof.description}</p>}
+        </Card>
+      )}
       {msg && <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm font-semibold text-rose-600">{msg}</p>}
       <div className="flex flex-wrap gap-2">
         {b.status === "pending" && <button type="button" onClick={cancel} className="btn rounded-xl border border-rose-400 bg-transparent text-rose-600">Batalkan booking</button>}

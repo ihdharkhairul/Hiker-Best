@@ -39,8 +39,8 @@ class StoreBookingRequest extends FormRequest
             'notes' => ['nullable', 'string'],
             'payment_method' => ['required', Rule::in(['transfer_bank', 'ewallet', 'qris', 'tunai'])],
 
-            // Anggota rombongan (opsional agar klien lama tetap jalan). Bila dikirim, jumlahnya harus = peserta - 1.
-            'members' => ['sometimes', 'array', 'size:'.max(0, (int) $this->input('participants', 1) - 1)],
+            // Anggota rombongan: wajib bila peserta lebih dari 1 (jumlahnya = peserta - 1). Untuk 1 peserta boleh dikosongkan.
+            'members' => [\Illuminate\Validation\Rule::requiredIf((int) $this->input('participants', 1) > 1), 'array', 'size:'.max(0, (int) $this->input('participants', 1) - 1)],
             'members.*.full_name' => ['required', 'string', 'max:100'],
             'members.*.nik' => ['required', 'string', 'regex:/^\d{16}$/', 'distinct', 'different:nik'],
             'members.*.phone' => ['required', 'string', 'max:20'],
