@@ -28,7 +28,7 @@ export interface Booking {
   approved_at: string | null; created_at: string;
   mountain?: { id: number; name: string; slug: string; altitude: number; difficulty: string; thumbnail_url: string | null };
   user?: { id: number; name: string; email: string; phone: string | null };
-  proof?: { id: number; status: string; photo_peak_url: string | null; photo_act_url: string | null; reject_note: string | null } | null;
+  proof?: { id: number; status: string; photo_peak_url: string | null; photo_act_url: string | null; reject_note: string | null; description?: string | null } | null;
   certificate?: { id: number; cert_number: string } | null;
   checklist_ids?: number[];
   /** Anggota rombongan selain ketua (hanya di detail booking). */

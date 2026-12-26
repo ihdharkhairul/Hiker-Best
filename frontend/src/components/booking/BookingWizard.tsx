@@ -118,7 +118,7 @@ export default function BookingWizard() {
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <Field label="Tanggal naik *"><input type="date" min={today()} className={inputCls} value={f.hike_date} onChange={(e) => set("hike_date", e.target.value)} /></Field>
             {type === "camp" && <Field label="Tanggal turun"><input type="date" min={f.hike_date || today()} className={inputCls} value={f.hike_end_date} onChange={(e) => set("hike_end_date", e.target.value)} /></Field>}
-            <Field label="Jumlah peserta *"><input type="number" min={1} max={100} className={inputCls} value={f.participants} onChange={(e) => set("participants", Math.max(1, Number(e.target.value) || 1))} /></Field>
+            <Field label="Jumlah peserta *"><input type="number" min={1} max={100} className={inputCls} value={f.participants} onChange={(e) => set("participants", Math.min(100, Math.max(1, Number(e.target.value) || 1)))} /></Field>
             {sel && sel.trails.length > 0 && <Field label="Jalur pendakian"><select className={inputCls} value={f.trail} onChange={(e) => set("trail", e.target.value)}><option value="">Belum menentukan</option>{sel.trails.map((t) => <option key={t}>{t}</option>)}</select></Field>}
           </div>
         </Card>

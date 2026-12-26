@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Di belakang Cloudflare/Nginx: percayai X-Forwarded-For/Proto agar throttle per pengunjung (bukan per IP Cloudflare) dan URL berskema https.
+        $middleware->trustProxies(at: '*');
         $middleware->alias(['role' => EnsureRole::class, 'super' => EnsureSuperAdmin::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
