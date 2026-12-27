@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BadgeCheck, Camera, MessageSquarePlus, ShieldAlert, Trash2, X } from "lucide-react";
 import { api, errMsg, formatDate } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { useConfirm, useToast } from "@/components/ui/Feedback";
+import { useConfirm } from "@/components/ui/Feedback";
 import Stars from "./Stars";
 import ReviewForm, { MOUNTAIN_CATEGORIES } from "./ReviewForm";
 

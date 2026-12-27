@@ -4,7 +4,7 @@ import SplitWords from "@/components/motion/SplitWords";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Star, Mountain } from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
 import { MOCK_MOUNTAINS } from "@/lib/mockData";
 import { diffSolid } from "@/lib/difficulty";
 import { useApi } from "@/lib/useApi";
