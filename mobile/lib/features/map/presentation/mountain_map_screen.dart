@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
+import '../../../shared/widgets/net_image.dart';
 import '../../../shared/widgets/panel_page.dart';
 import '../../../core/theme/hb_palette.dart';
 import '../../../core/utils/formatters.dart';
@@ -78,15 +79,12 @@ class _State extends ConsumerState<MountainMapScreen> {
                 MarkerLayer(markers: [
                   for (final m in pts)
                     Marker(
-                      point: LatLng(m.latitude!, m.longitude!), width: 44, height: 44,
+                      point: LatLng(m.latitude!, m.longitude!), width: 56, height: 66, alignment: Alignment.topCenter,
                       child: Semantics(
                         button: true, label: 'Gunung ${m.name}',
                         child: GestureDetector(
                           onTap: () => _show(m),
-                          child: Container(
-                            decoration: BoxDecoration(color: p.trail, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2.5), boxShadow: const [BoxShadow(blurRadius: 6, color: Colors.black38)]),
-                            child: Icon(Icons.terrain, color: p.onTrail, size: 22),
-                          ),
+                          child: _PhotoPin(m),
                         ),
                       ),
                     ),
@@ -118,5 +116,30 @@ class _State extends ConsumerState<MountainMapScreen> {
         },
       ),
     );
+  }
+}
+
+/// Penanda peta berupa foto gunung bulat dengan cincin warna tingkat kesulitan dan ekor penunjuk (sama dengan web).
+class _PhotoPin extends StatelessWidget {
+  const _PhotoPin(this.m);
+  final Mountain m;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = difficultyColor(m.difficulty);
+    return Stack(alignment: Alignment.topCenter, children: [
+      Positioned(
+        bottom: 6,
+        child: Transform.rotate(angle: 0.785398, child: Container(width: 14, height: 14, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3)))),
+      ),
+      Container(
+        width: 56, height: 56, padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(shape: BoxShape.circle, color: c, boxShadow: const [BoxShadow(blurRadius: 8, color: Colors.black38, offset: Offset(0, 3))]),
+        child: Container(
+          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2.5)),
+          child: ClipOval(child: NetImage(m.thumbnailUrl, width: 44, height: 44)),
+        ),
+      ),
+    ]);
   }
 }

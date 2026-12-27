@@ -5,16 +5,16 @@
 
 @layer base {
   html { scroll-behavior: smooth; }
+  html { transition: background 0.45s ease, color 0.35s ease; }
   body {
     min-height: 100vh;
     overflow-x: hidden;
-    transition: background 0.45s ease, color 0.35s ease;
   }
 }
 
 /* ── MODE 1: LUXURY TERANG (Mutiara + Emerald & Gold Aura, tidak polos) ── */
-html[data-hb-theme="light"] body,
-html:not([data-hb-theme]) body {
+html[data-hb-theme="light"],
+html:not([data-hb-theme]) {
   background:
     radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.10), transparent 38%),
     radial-gradient(circle at 88% 15%, rgba(245, 158, 11, 0.08), transparent 36%),
@@ -24,7 +24,7 @@ html:not([data-hb-theme]) body {
 }
 
 /* ── MODE 2: LUXURY DARK (Obsidian Puncak + Emerald Neon Glass) ── */
-html[data-hb-theme="dark"] body {
+html[data-hb-theme="dark"] {
   background:
     radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.16), transparent 40%),
     radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.10), transparent 35%),
@@ -107,7 +107,7 @@ html[data-hb-theme="dark"] .text-emerald-900 { color: #a7f3d0 !important; }
   100% { background-position: 0% 50%; }
 }
 
-html[data-hb-theme="fullcolor"] body {
+html[data-hb-theme="fullcolor"] {
   background: linear-gradient(125deg, #ecfdf5, #e0f2fe, #f3e8ff, #fef3c7, #d1fae5);
   background-size: 320% 320%;
   animation: auroraShift 14s ease infinite;
@@ -374,8 +374,18 @@ header .lg-glass nav a { transition: background-color .3s ease, color .3s ease; 
 }
 
 /* Panel (halaman dengan <main id="konten">): latar polos dari token. Landing tetap memakai latar asli di atas. */
-html body:has(#konten) {
+html:has(#konten) {
   background: var(--hb-paper);
   color: var(--hb-ink);
   animation: none;
 }
+
+/* Pola kontur peta di belakang semua halaman (latar polos jadi bertekstur). Di bawah isi, tidak menangkap klik. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url("/brand/contour-light.png") center top / 1400px auto repeat;
+  opacity: 0.55; /* diturunkan agar latar tidak ramai */
+}
+html[data-hb-theme="dark"] body::before { background-image: url("/brand/contour-dark.png"); }
+html[data-hb-theme="fullcolor"] body::before { opacity: 0.4; }
+@media (max-width: 640px) { body::before { background-size: 900px auto; } }

@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, BookOpen, Eye } from "lucide-react";
+import { ArrowRight, Eye } from "lucide-react";
 import { Empty, Segmented, Skeleton } from "@/components/panel/ui";
 import { useApi } from "@/lib/useApi";
 import type { Paged, Tip } from "@/lib/types";
+import TipCover from "@/components/TipCover";
 
 /** Sama dengan pilihan kategori di form admin dan validasi backend (Admin\TipController::CATEGORIES). */
 export const TIP_CATEGORIES = ["Semua", "Persiapan", "Peralatan", "Survival", "Kesehatan", "Darurat"] as const;
@@ -18,9 +19,7 @@ export function TipCard({ t }: { t: Tip }) {
   return (
     <Link href={`/tips/${t.slug}`} className="hb-mt-card group flex h-full flex-col overflow-hidden rounded-3xl bg-white p-2 shadow-sm ring-1 ring-slate-200 transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(.22,1,.36,1)] hover:-translate-y-1.5 hover:shadow-xl hover:shadow-emerald-900/15 hover:ring-2 hover:ring-lime-300">
       <div className="relative h-40 overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-50 to-amber-50">
-        {t.thumbnail_url
-          ? <img src={t.thumbnail_url} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.08]" />
-          : <span className="flex h-full items-center justify-center text-emerald-700/40"><BookOpen className="h-10 w-10" aria-hidden /></span>}
+        <TipCover title={t.title} category={t.category} src={t.thumbnail_url} className="transition-transform duration-[1200ms] group-hover:scale-[1.08]" />
         <span className="absolute left-3 top-3 rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-bold text-amber-700 backdrop-blur">{t.category}</span>
       </div>
       <div className="flex flex-1 flex-col px-3 pb-2 pt-3.5">

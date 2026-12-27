@@ -7,6 +7,8 @@ import { Empty, Skeleton } from "@/components/panel/ui";
 import { fmtDate } from "@/components/TipBrowser";
 import { useApi } from "@/lib/useApi";
 import type { Tip } from "@/lib/types";
+import { sanitizeTipHtml } from "@/lib/tipContent";
+import TipCover from "@/components/TipCover";
 
 /** Detail tips dari API (/tips/{slug}). Isi artikel ditulis admin dengan baris kosong sebagai pemisah paragraf. */
 export default function DetailTipsPage() {
@@ -25,7 +27,10 @@ export default function DetailTipsPage() {
   if (loading || !data) return <div className="mx-auto max-w-3xl space-y-4 px-4 py-10 sm:px-6">{back}<Skeleton className="h-12" /><Skeleton className="h-96" /></div>;
 
   const { tip, related } = data;
-  const paras = (tip.content ?? "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const raw = tip.content ?? "";
+  const isHtml = /<\/?[a-z][\s\S]*>/i.test(raw);
+  const html = isHtml ? sanitizeTipHtml(raw) : "";
+  const paras = isHtml ? [] : raw.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
   return (
     <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12">
@@ -40,8 +45,10 @@ export default function DetailTipsPage() {
             <span className="inline-flex items-center gap-1.5"><Eye className="h-4 w-4" aria-hidden /><span className="tabular-nums">{tip.views.toLocaleString("id-ID")}</span> kali dibaca</span>
           </p>
         </div>
-        {tip.thumbnail_url && <img src={tip.thumbnail_url} alt="" className="max-h-[26rem] w-full rounded-2xl object-cover" />}
-        <div className="space-y-4 text-base leading-relaxed">{paras.map((p, i) => <p key={i} className="whitespace-pre-line">{p}</p>)}</div>
+        <div className="h-56 overflow-hidden rounded-2xl sm:h-72"><TipCover title={tip.title} category={tip.category} src={tip.thumbnail_url} /></div>
+        {isHtml
+          ? <div className="hb-prose" dangerouslySetInnerHTML={{ __html: html }} />
+          : <div className="space-y-4 text-base leading-relaxed">{paras.map((p, i) => <p key={i} className="whitespace-pre-line">{p}</p>)}</div>}
       </article>
 
       <aside className="hb-card space-y-3 p-5 lg:sticky lg:top-24 lg:col-span-4">

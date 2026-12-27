@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/home/data/dashboard.dart';
+import '../../shared/widgets/contour_decoration.dart';
 import '../../shared/widgets/hb_feedback.dart';
 import '../../shared/widgets/liquid_glass.dart';
 import '../../shared/widgets/logo_mark.dart';
@@ -59,6 +60,7 @@ class PanelShell extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         color: p.paper,
+        image: hbContour(context),
         gradient: p.paperGradient == null
             ? null
             : LinearGradient(colors: p.paperGradient!, begin: Alignment.topLeft, end: Alignment.bottomRight),
