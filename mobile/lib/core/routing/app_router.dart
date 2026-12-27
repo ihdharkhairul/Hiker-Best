@@ -40,10 +40,12 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     initialLocation: '/splash',
-    refreshListenable: refresh,
+    refreshListenable: Listenable.merge([refresh, introDone]),
     redirect: (context, state) {
       final status = ref.read(authControllerProvider).status;
       final loc = state.uri.path;
+      // Pembuka dulu: tahan di /splash sampai animasi selesai, lalu aturan masuk/keluar di bawah berlaku.
+      if (!introDone.value) return loc == '/splash' ? null : '/splash';
       if (status == AuthStatus.loading || status == AuthStatus.error) return loc == '/splash' ? null : '/splash';
       if (status == AuthStatus.signedOut) return _publicPaths.contains(loc) ? null : '/login';
       // signedIn
@@ -52,8 +54,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
-      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-      GoRoute(path: '/registrasi', builder: (_, _) => const RegisterScreen()),
+      GoRoute(path: '/login', pageBuilder: (_, s) => _authPg(s, const LoginScreen(), -1)),
+      GoRoute(path: '/registrasi', pageBuilder: (_, s) => _authPg(s, const RegisterScreen(), 1)),
       GoRoute(path: '/lupa-sandi', builder: (_, _) => const ForgotScreen()),
       GoRoute(path: '/reset-sandi', builder: (_, s) => ResetScreen(email: s.uri.queryParameters['email'])),
       ShellRoute(
@@ -99,6 +101,25 @@ final routerProvider = Provider<GoRouter>((ref) {
 });
 
 /// Transisi halaman seperti template.tsx di web: fade + geser vertikal 8 px, 220 ms.
+/// Peralihan Masuk ↔ Daftar: halaman baru bergeser masuk dari sisi tab-nya sambil memudar; yang lama memudar keluar.
+CustomTransitionPage<void> _authPg(GoRouterState s, Widget child, double dir) => CustomTransitionPage<void>(
+      key: s.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 320),
+      reverseTransitionDuration: const Duration(milliseconds: 220),
+      transitionsBuilder: (context, a, sa, c) {
+        if (MediaQuery.of(context).disableAnimations) return c;
+        final curve = CurvedAnimation(parent: a, curve: const Cubic(.22, 1, .36, 1));
+        return FadeTransition(
+          opacity: Tween<double>(begin: 0, end: 1).animate(curve),
+          child: FadeTransition(
+            opacity: Tween<double>(begin: 1, end: 0).animate(sa),
+            child: SlideTransition(position: Tween<Offset>(begin: Offset(0.18 * dir, 0), end: Offset.zero).animate(curve), child: c),
+          ),
+        );
+      },
+    );
+
 CustomTransitionPage<void> _pg(GoRouterState s, Widget child) => CustomTransitionPage<void>(
       key: s.pageKey,
       child: child,

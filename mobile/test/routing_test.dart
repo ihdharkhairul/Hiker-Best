@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hikerbest_mobile/core/routing/app_router.dart';
 import 'package:hikerbest_mobile/features/auth/data/hb_user.dart';
 import 'package:hikerbest_mobile/features/auth/presentation/auth_controller.dart';
+import 'package:hikerbest_mobile/features/home/presentation/splash_screen.dart';
 
 class _SignedIn extends AuthController {
   @override
@@ -12,6 +13,9 @@ class _SignedIn extends AuthController {
 }
 
 void main() {
+  // Pembuka aplikasi menahan router di /splash; tes rute melewatinya.
+  setUpAll(() => introDone.value = true);
+
   // Setiap alamat yang dipakai dock, menu, dan tautan antarlayar harus berakhir di alamat yang sama
   // (regresi: redirect di rute induk /persiapan pernah melempar semua anaknya ke cuaca).
   const paths = [

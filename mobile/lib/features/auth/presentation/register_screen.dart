@@ -69,6 +69,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> with FormSubmit
 
   @override
   Widget build(BuildContext context) => AuthScaffold(
+        tab: 'register',
         title: 'Buat akun pendaki',
         subtitle: 'Isi data berikut dengan benar. Data ini dipakai untuk pemesanan izin pendakian.',
         showBack: true,

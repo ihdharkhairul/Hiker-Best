@@ -36,7 +36,9 @@ const SAFETY: Record<string, [string, string]> = {
  */
 export default function MountainDetail({ role, slug }: { role: Role; slug: string }) {
   const { data, error, loading, reload } = useApi<Detail>(`/mountains/${encodeURIComponent(slug)}`);
-  const wx = useApi<LiveWeather>(`/mountains/${encodeURIComponent(slug)}/weather`);
+  // API membungkus hasil dalam { data: ... } (sama seperti WeatherBoard); tanpa membukanya, cuaca selalu dianggap kosong.
+  const wxRaw = useApi<{ data: LiveWeather }>(`/mountains/${encodeURIComponent(slug)}/weather`);
+  const wx = { ...wxRaw, data: wxRaw.data?.data ?? null };
   const [photo, setPhoto] = useState<string | null>(null);
   const b = BASE[role];
   const wrap = role === "public" ? "mx-auto max-w-6xl px-4 py-10 sm:px-6" : "";
@@ -95,7 +97,7 @@ export default function MountainDetail({ role, slug }: { role: Role; slug: strin
         <div className="relative h-64 overflow-hidden rounded-3xl bg-slate-100 sm:h-[26rem]">
           {main ? <img src={main} alt={`Foto ${m.name}`} className="h-full w-full object-cover" />
             : <span className="flex h-full items-center justify-center text-slate-400"><MountainIcon className="h-12 w-12" aria-hidden /></span>}
-          <span className={`absolute left-4 top-4 rounded-lg px-2.5 py-1 text-xs font-bold ring-1 backdrop-blur ${m.difficulty === "Mudah" ? "bg-emerald-50/90 text-emerald-700 ring-emerald-200" : m.difficulty === "Sedang" ? "bg-amber-50/90 text-amber-700 ring-amber-200" : "bg-rose-50/90 text-rose-700 ring-rose-200"}`}>Tingkat: {m.difficulty}</span>
+          <span className={`absolute left-4 top-4 rounded-lg px-2.5 py-1 text-xs font-bold ring-1 backdrop-blur ${m.difficulty === "Mudah" ? "bg-emerald-50/90 text-emerald-700 ring-emerald-200" : m.difficulty === "Sedang" ? "bg-amber-50/90 text-amber-700 ring-amber-200" : m.difficulty === "Sangat Sulit" ? "bg-violet-50/90 text-violet-700 ring-violet-200" : "bg-rose-50/90 text-rose-700 ring-rose-200"}`}>Tingkat: {m.difficulty}</span>
         </div>
         {photos.length > 1 && (
           <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Galeri foto">

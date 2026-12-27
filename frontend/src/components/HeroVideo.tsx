@@ -54,7 +54,7 @@ export default function HeroVideo() {
 
   return (
     <section className="relative -mt-[68px] lg:-mt-[76px]">
-      <div className="relative min-h-[100svh] overflow-clip">
+      <div className="relative min-h-[calc(100svh+14rem)] overflow-clip">
         {/* Latar: foto gunung aktif, berganti halus */}
         {/* Latar memudar ke warna halaman di bagian bawah (gradasi, mengikuti tema apa pun) */}
         <div aria-hidden className="absolute inset-0 bg-[#04140f] [mask-image:linear-gradient(to_bottom,#000_0%,#000_calc(100%-14rem),rgba(0,0,0,.55)_calc(100%-6rem),transparent_100%)]">
@@ -72,7 +72,7 @@ export default function HeroVideo() {
           <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/25 to-[#04140f]/90 lg:bg-gradient-to-r lg:from-black/70 lg:via-black/30 lg:to-black/20" />
         </div>
 
-        <div className="relative z-10 mx-auto grid min-h-[100svh] max-w-7xl grid-cols-1 content-center gap-5 px-5 pb-56 pt-24 sm:gap-6 sm:px-8 sm:pt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-x-10 lg:gap-y-8 lg:pb-52">
+        <div className="relative z-10 mx-auto grid min-h-[100svh] max-w-7xl grid-cols-1 content-center gap-5 px-5 pb-10 pt-24 sm:gap-6 sm:px-8 sm:pt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-x-10 lg:gap-y-8 lg:pb-10">
           {/* Teks dan aksi utama */}
           <div className="flex flex-col items-center text-center lg:col-start-1 lg:row-start-1 lg:items-start lg:self-end lg:text-left">
             {/* Judul: baris pengantar tipis + "JAWA BARAT" besar bergradasi, muncul dari bawah */}

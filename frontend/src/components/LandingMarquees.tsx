@@ -7,6 +7,7 @@ import { ArrowRight, ArrowUpRight, BadgeCheck, CloudOff, Droplets, Star, Wind } 
 import Marquee from "./Marquee";
 import { api, formatDate } from "@/lib/api";
 import { MOCK_MOUNTAINS } from "@/lib/mockData";
+import { diffSolid } from "@/lib/difficulty";
 import { pickPhoto, usePhotoCheck } from "@/lib/mountainPhoto";
 
 const photo = (slug: string) => MOCK_MOUNTAINS.find((m) => m.slug === slug)?.thumbnail_url ?? null;
@@ -115,7 +116,7 @@ function MountainCardMini({ m }: { m: MtCard }) {
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent transition-opacity duration-700 group-hover:opacity-90" />
       <span aria-hidden className="hb-mt-shine absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-white/0 via-white/35 to-white/0" />
-      <span className="absolute left-3 top-3 rounded-full border border-white/25 bg-black/40 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md transition-colors duration-500 group-hover:bg-lime-300 group-hover:text-lime-950">{m.difficulty}</span>
+      <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-md shadow-black/25 ring-1 ring-white/40 ${diffSolid(m.difficulty)}`}>{m.difficulty}</span>
       <span aria-hidden className="absolute right-3 top-3 flex h-9 w-9 translate-y-1 items-center justify-center rounded-full border border-white/40 bg-white/20 text-white opacity-0 backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-y-0 group-hover:opacity-100"><ArrowUpRight className="h-4 w-4" /></span>
       <div className="absolute inset-x-0 bottom-0 p-4 text-white transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:-translate-y-1">
         <h3 className="text-lg font-extrabold leading-tight">{m.name}</h3>

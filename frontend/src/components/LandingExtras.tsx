@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Star, Mountain } from "lucide-react";
 import { MOCK_MOUNTAINS } from "@/lib/mockData";
+import { diffSolid } from "@/lib/difficulty";
 import { useApi } from "@/lib/useApi";
 import { pickPhoto, usePhotoCheck } from "@/lib/mountainPhoto";
 import type { Mountain as ApiMountain, Paged } from "@/lib/types";
@@ -56,7 +57,7 @@ export function ActivitySection() {
                   {/* Gelap lembut + kilau kaca yang menyapu foto saat disorot */}
                   <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                   <span aria-hidden className="hb-mt-shine absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-white/0 via-white/40 to-white/0" />
-                  <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-lg bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur transition-colors duration-300 group-hover:bg-lime-300 group-hover:text-lime-950"><Mountain className="h-3 w-3" /> {m.difficulty}</span>
+                  <span className={`absolute left-3 top-3 rounded-lg px-2.5 py-1 text-[11px] font-bold shadow-md shadow-black/25 ring-1 ring-white/40 ${diffSolid(m.difficulty)}`}>{m.difficulty}</span>
                   <span className="absolute bottom-3 left-3 inline-flex translate-y-4 items-center gap-1.5 rounded-full border border-white/40 bg-white/20 px-3.5 py-1.5 text-xs font-bold text-white opacity-0 shadow-[inset_0_1px_0_rgba(255,255,255,.4)] backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-y-0 group-hover:opacity-100">
                     Lihat detail <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
                   </span>

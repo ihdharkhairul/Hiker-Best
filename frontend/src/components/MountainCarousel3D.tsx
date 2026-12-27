@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { diffDot } from "@/lib/difficulty";
 import { ArrowRight, ChevronLeft, ChevronRight, MapPin, Pause, Play } from "lucide-react";
 
 export interface CarouselMountain { slug: string; name: string; city: string; altitude: number; difficulty: string; img: string }
@@ -120,7 +121,7 @@ export default function MountainCarousel3D({ items, active, onChange, introDelay
               className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p aria-live={paused || hold ? "polite" : "off"} className="truncate text-lg font-black leading-tight sm:text-xl">{cur.name}</p>
-                <p className="mt-0.5 flex items-center gap-1 truncate text-xs font-medium text-white/80"><MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />{cur.city} &middot; {cur.difficulty}</p>
+                <p className="mt-0.5 flex items-center gap-1 truncate text-xs font-medium text-white/80"><MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />{cur.city} &middot; <span aria-hidden className={`inline-block h-2 w-2 shrink-0 rounded-full ${diffDot(cur.difficulty)}`} />{cur.difficulty}</p>
               </div>
               <Link href={`/destinasi/${cur.slug}`} className="hb-fx inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-lime-300 px-4 text-sm font-bold text-lime-950 shadow-lg shadow-black/25 hover:bg-lime-200">
                 Detail <ArrowRight className="h-4 w-4" aria-hidden /><span className="sr-only"> {cur.name}</span>

@@ -68,7 +68,7 @@ export default function SyaratPage() {
 
       <section id="aturan" className="scroll-mt-28 space-y-4">
         <div><h2 className="text-2xl font-black sm:text-3xl">Aturan pendakian</h2><p className="hb-mute text-sm">Berlaku untuk semua pendaki di seluruh gunung yang terdaftar di HikerBest.</p></div>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div data-stagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {RULES.map((r) => (
             <article key={r.title} className="hb-card flex gap-4 p-5">
               <span className={chip(r.tone)}><r.icon className="h-5 w-5" /></span>
@@ -84,7 +84,7 @@ export default function SyaratPage() {
 
       <section id="peralatan" className="scroll-mt-28 space-y-4">
         <div><h2 className="text-2xl font-black sm:text-3xl">Peralatan wajib</h2><p className="hb-mute text-sm">Item wajib pada checklist harus dicentang di langkah 2 booking. Daftar di bawah menjadi acuan petugas pos.</p></div>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div data-stagger className="grid gap-4 lg:grid-cols-2">
           <article className="hb-card p-5 sm:p-6">
             <div className="mb-3 flex items-center gap-3"><span className={chip("emerald")}><Backpack className="h-5 w-5" /></span><div><h3 className="font-extrabold">Semua pendaki (tektok dan camp)</h3><p className="hb-mute text-xs">Wajib dibawa setiap orang</p></div></div>
             <ul className="space-y-2 text-sm">{ALL_GEAR.map((g) => <li key={g} className="flex gap-2.5"><span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />{g}</li>)}</ul>
@@ -99,7 +99,7 @@ export default function SyaratPage() {
 
       <section id="pasal" className="scroll-mt-28 space-y-4">
         <div><h2 className="text-2xl font-black sm:text-3xl">Ketentuan layanan</h2><p className="hb-mute text-sm">Pasal 1 sampai Pasal 12.</p></div>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div data-stagger className="grid gap-4 md:grid-cols-2">
           {PASALS.map(([num, title, desc]) => (
             <article key={num} className="hb-card p-5 sm:p-6">
               <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--hb-accent)]">{num}</span>

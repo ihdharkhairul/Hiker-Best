@@ -5,6 +5,7 @@ import "./hikerbest-tokens.css";
 import "./hikerbest-ui.css";
 import "./hikerbest-panel.css";
 import { AuthProvider } from "@/lib/auth";
+import { AuthPanelProvider } from "@/components/auth/AuthPanel";
 import IntroLoader from "@/components/IntroLoader";
 import MotionController from "@/components/motion/MotionController";
 import { FeedbackProvider } from "@/components/ui/Feedback";
@@ -46,7 +47,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <IntroLoader />
             <NetworkStatus />
             <MotionController />
-            <PublicChrome>{children}</PublicChrome>
+            <AuthPanelProvider>
+              <PublicChrome>{children}</PublicChrome>
+            </AuthPanelProvider>
           </FeedbackProvider>
         </AuthProvider>
       </body>

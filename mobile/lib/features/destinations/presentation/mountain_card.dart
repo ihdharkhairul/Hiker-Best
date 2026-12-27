@@ -6,8 +6,15 @@ import '../../../shared/widgets/net_image.dart';
 import '../../../shared/widgets/status_chip.dart';
 import '../data/mountain.dart';
 
-StatusChip difficultyChip(String d) => StatusChip(d,
-    tone: switch (d) { 'Mudah' => StatusTone.ok, 'Sulit' => StatusTone.danger, _ => StatusTone.warn });
+/// Warna tingkat kesulitan (sama dengan web): Mudah hijau, Sedang kuning, Sulit merah, Sangat Sulit ungu.
+Color difficultyColor(String d) => switch (d) {
+      'Mudah' => const Color(0xFF10B981),
+      'Sulit' => const Color(0xFFF43F5E),
+      'Sangat Sulit' => const Color(0xFF8B5CF6),
+      _ => const Color(0xFFF59E0B),
+    };
+
+StatusChip difficultyChip(String d) => StatusChip(d, color: difficultyColor(d));
 
 class MountainCard extends StatelessWidget {
   const MountainCard(this.m, {super.key, required this.onTap});

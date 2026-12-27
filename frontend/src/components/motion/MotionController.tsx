@@ -26,6 +26,12 @@ function run(root: ParentNode) {
       { y: 0, opacity: 1, filter: "blur(0px)", duration: 1.05, ease: "expo.out", delay: delay(el), clearProps: "transform,opacity,filter", scrollTrigger: trig(el, "top 90%") });
     el.setAttribute("data-mo", "1");
   });
+  // Jaring pengaman: kartu (.hb-card) yang belum diberi atribut animasi dan tidak berada di dalam blok beranimasi ikut muncul saat digulir.
+  root.querySelectorAll<HTMLElement>(".hb-card:not([data-mo])").forEach((el) => {
+    if (el.closest("[data-reveal],[data-stagger],[data-mo],[role=dialog]") && el.closest("[data-reveal],[data-stagger],[data-mo],[role=dialog]") !== el) return;
+    gsap.fromTo(el, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "expo.out", clearProps: "transform,opacity", scrollTrigger: trig(el, "top 92%") });
+    el.setAttribute("data-mo", "1");
+  });
   root.querySelectorAll<HTMLElement>("[data-stagger]:not([data-mo])").forEach((el) => {
     gsap.fromTo(Array.from(el.children), { y: 30, opacity: 0, filter: "blur(6px)" },
       { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.95, ease: "expo.out", stagger: 0.09, delay: delay(el), clearProps: "transform,opacity,filter", scrollTrigger: trig(el, "top 90%") });

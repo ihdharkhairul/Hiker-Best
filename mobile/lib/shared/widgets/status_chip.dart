@@ -5,15 +5,18 @@ enum StatusTone { ok, warn, danger, info, neutral }
 
 /// Lencana status (booking, bukti, cuaca). Teks selalu ada, bukan hanya warna.
 class StatusChip extends StatelessWidget {
-  const StatusChip(this.label, {super.key, this.tone = StatusTone.neutral, this.icon});
+  const StatusChip(this.label, {super.key, this.tone = StatusTone.neutral, this.icon, this.color});
   final String label;
   final StatusTone tone;
   final IconData? icon;
 
+  /// Warna khusus (menimpa warna dari [tone]), mis. tingkat kesulitan gunung.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     final p = context.hb;
-    final c = switch (tone) {
+    final c = color ?? switch (tone) {
       StatusTone.ok => p.ok, StatusTone.warn => p.warn, StatusTone.danger => p.danger,
       StatusTone.info => p.info, StatusTone.neutral => p.mute,
     };

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import { ArrowRight, LocateFixed, Mountain, Navigation, Star, X } from "lucide-react";
 import { distanceKm, formatKm, useMountains, type MountainLite } from "@/lib/geo";
+import { MOCK_MOUNTAINS } from "@/lib/mockData";
 
 type MapLibreMap = maplibregl.Map;
 type Marker = maplibregl.Marker;
@@ -32,18 +33,45 @@ const DIFF_COLOR: Record<string, [string, string]> = {
 };
 const defaultBase = (th: Theme): BaseId => (th === "dark" ? "gelap" : "jelajah");
 const LINE_SRC = "hb-line";
+/** Foto lokal bawaan sebagai cadangan bila foto unggahan admin belum ada di storage. */
+const PHOTO = new Map(MOCK_MOUNTAINS.filter((m) => m.thumbnail_url).map((m) => [m.slug, m.thumbnail_url]));
 
 const readTheme = (): Theme => {
   const v = document.documentElement.getAttribute("data-hb-theme");
   return v === "dark" || v === "fullcolor" ? v : "light";
 };
 
-function pinElement(active: boolean, difficulty = ""): HTMLDivElement {
+/** Penanda berupa foto gunung bulat (stiker) dengan cincin warna tingkat kesulitan dan ekor penunjuk. Bila foto gagal dimuat, dipakai foto lokal lalu ikon gunung. */
+function pinElement(photo: string | null, fallback: string | null | undefined, difficulty = ""): HTMLDivElement {
   const [c1, c2] = DIFF_COLOR[difficulty] ?? ["#059669", "#0d9488"];
   const el = document.createElement("div");
   el.className = "hb-pin";
-  el.dataset.active = active ? "1" : "0";
-  el.innerHTML = `<div style="width:38px;height:38px;border-radius:50% 50% 50% 8%;transform:rotate(-45deg);background:linear-gradient(135deg,${c1},${c2});border:2.5px solid #fff;box-shadow:0 8px 18px rgba(4,47,38,.45);display:flex;align-items:center;justify-content:center"><svg style="transform:rotate(45deg)" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg></div>`;
+  el.dataset.active = "0";
+  el.style.width = "56px"; el.style.height = "66px"; // jangan menimpa position: absolute milik maplibre
+  const tail = document.createElement("div");
+  tail.style.cssText = `position:absolute;left:50%;bottom:6px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:${c2};border-radius:3px;box-shadow:0 6px 10px rgba(4,47,38,.35)`;
+  const ring = document.createElement("div");
+  ring.style.cssText = `position:absolute;left:0;top:0;width:56px;height:56px;border-radius:50%;padding:3px;box-sizing:border-box;background:linear-gradient(135deg,${c1},${c2});box-shadow:0 8px 18px rgba(4,47,38,.45);display:flex;align-items:center;justify-content:center`;
+  const holder = document.createElement("div");
+  holder.style.cssText = "width:100%;height:100%;border-radius:50%;border:2.5px solid #fff;overflow:hidden;background:#e2e8f0;display:flex;align-items:center;justify-content:center";
+  const icon = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>`;
+  const src = photo ?? fallback ?? null;
+  if (src) {
+    const img = document.createElement("img");
+    img.alt = "";
+    img.draggable = false;
+    img.decoding = "async";
+    img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block";
+    let tried = false;
+    img.onerror = () => {
+      if (!tried && fallback && img.src !== new URL(fallback, window.location.href).href) { tried = true; img.src = fallback; }
+      else { img.remove(); holder.innerHTML = icon; }
+    };
+    img.src = src;
+    holder.appendChild(img);
+  } else holder.innerHTML = icon;
+  ring.appendChild(holder);
+  el.append(tail, ring);
   return el;
 }
 
@@ -64,6 +92,21 @@ function popupNode(m: MountainLite): HTMLElement {
   rate.appendChild(txt);
   box.append(title, alt, rate);
   return box;
+}
+
+/** Foto kecil gunung untuk daftar: unggahan admin, lalu foto lokal, lalu ikon gunung bila keduanya gagal dimuat. */
+function MountainThumb({ m }: { m: MountainLite }) {
+  const [step, setStep] = useState(0);
+  const srcs = [m.thumbnail_url, PHOTO.get(m.slug)].filter((u, i, a): u is string => !!u && a.indexOf(u) === i);
+  const src = srcs[step];
+  return (
+    <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-emerald-800 text-white ring-2 ring-white/70">
+      {src
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img src={src} alt="" draggable={false} decoding="async" loading="lazy" onError={() => setStep((n) => n + 1)} className="h-full w-full object-cover" />
+        : <Mountain className="h-5 w-5" aria-hidden />}
+    </span>
+  );
 }
 
 export default function MountainMap({ detailBase = "/destinasi" }: { detailBase?: string }) {
@@ -144,8 +187,8 @@ export default function MountainMap({ detailBase = "/destinasi" }: { detailBase?
 
     const bounds = new maplibregl.LngLatBounds();
     located.forEach((mt) => {
-      const el = pinElement(false, mt.difficulty);
-      const popup = new maplibregl.Popup({ closeButton: false, offset: 26, className: "hb-popup" }).setDOMContent(popupNode(mt));
+      const el = pinElement(mt.thumbnail_url, PHOTO.get(mt.slug), mt.difficulty);
+      const popup = new maplibregl.Popup({ closeButton: false, offset: 34, className: "hb-popup" }).setDOMContent(popupNode(mt));
       const marker = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([mt.longitude as number, mt.latitude as number]).setPopup(popup).addTo(m);
       el.addEventListener("mouseenter", () => { if (!popup.isOpen()) marker.togglePopup(); });
       el.addEventListener("mouseleave", () => { if (popup.isOpen()) marker.togglePopup(); });
@@ -256,7 +299,7 @@ export default function MountainMap({ detailBase = "/destinasi" }: { detailBase?
               {(me ? nearest : located.slice(0, 5)).map((m) => (
                 <li key={m.id}>
                   <button type="button" onClick={() => setSelectedId(m.id)} className="flex w-full items-center gap-3 rounded-2xl bg-white/50 p-2.5 text-left transition hover:bg-white/80 active:scale-[0.99]">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-800 text-white"><Mountain className="h-5 w-5" /></span>
+                    <MountainThumb m={m} />
                     <span className="min-w-0 flex-1">
                       <span className="hb-ink-strong block truncate text-sm font-extrabold">{m.name}</span>
                       <span className="block text-[11px] font-medium text-slate-500">{m.altitude.toLocaleString("id-ID")} mdpl</span>

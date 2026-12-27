@@ -35,6 +35,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmitState 
 
   @override
   Widget build(BuildContext context) => AuthScaffold(
+        tab: 'login',
         title: 'Masuk ke HikerBest',
         subtitle: 'Rencanakan pendakian, pesan izin, dan simpan sertifikat summit Anda.',
         children: [
@@ -57,7 +58,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmitState 
           const SizedBox(height: 8),
           HbButton(label: 'Masuk', loading: busy, onPressed: _login),
           const SizedBox(height: 12),
-          HbButton(label: 'Buat akun baru', outlined: true, onPressed: () => context.push('/registrasi')),
+          HbButton(label: 'Buat akun baru', outlined: true, onPressed: () => context.go('/registrasi')),
         ],
       );
 }
