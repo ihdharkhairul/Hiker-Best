@@ -257,15 +257,17 @@ class BmkgService
         $code = (int) ($slot['code'] ?? 0);
         $rain = (float) ($slot['rain_mm'] ?? 0);
         $wind = (float) ($slot['wind_speed'] ?? 0);
+        // Kode BMKG tidak selalu konsisten (hujan lebat bisa 63 atau 65), jadi teks kondisi ikut dipakai.
+        $text = mb_strtolower((string) ($slot['condition'] ?? ''));
 
-        if ($code >= 95) {
+        if ($code >= 95 || str_contains($text, 'petir')) {
             $level = 'bahaya';
             $reasons[] = 'Hujan disertai petir';
         }
-        if ($code === 63 || $rain >= 10) {
+        if (in_array($code, [63, 65], true) || str_contains($text, 'lebat') || $rain >= 10) {
             $level = 'bahaya';
             $reasons[] = 'Hujan lebat';
-        } elseif ($code === 61 || $code === 80 || $rain >= 3) {
+        } elseif (in_array($code, [61, 80], true) || str_contains($text, 'hujan sedang') || $rain >= 3) {
             $level = $level === 'aman' ? 'waspada' : $level;
             $reasons[] = 'Hujan sedang';
         }
