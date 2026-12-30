@@ -389,3 +389,14 @@ body::before {
 html[data-hb-theme="dark"] body::before { background-image: url("/brand/contour-dark.png"); }
 html[data-hb-theme="fullcolor"] body::before { opacity: 0.4; }
 @media (max-width: 640px) { body::before { background-size: 900px auto; } }
+
+/* HP: skala rem diperkecil sedikit supaya tampilan tidak terasa membesar. Target sentuh tetap 44px. */
+@media (max-width: 480px) {
+  html { font-size: 15px; }
+  .min-h-11 { min-height: 44px; }
+  .h-11 { height: 44px; }
+  .w-11 { width: 44px; }
+}
+@media (max-width: 380px) {
+  html { font-size: 14px; }
+}
